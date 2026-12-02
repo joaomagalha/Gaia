@@ -40,7 +40,7 @@
 =================================== */
 @media (min-width: 768px) {
   :root {
-    --container-pad: 4.8rem;
+    --container-pad: 3.2rem;
   }
 
   /* Overline e botões voltam ao tamanho cheio (base é reduzida p/ mobile) */
@@ -154,12 +154,13 @@
 =================================== */
 @media (min-width: 1024px) {
   :root {
-    --container-pad: 8rem;
+    --container-pad: 4.8rem;
   }
 
   /* Navbar */
   .navbar__nav {
     display: flex;
+    margin-left: auto;
   }
 
   .navbar__mobile-btn {
@@ -213,6 +214,6 @@
 =================================== */
 @media (min-width: 1440px) {
   :root {
-    --container-pad: 10rem;
+    --container-pad: 6.4rem;
   }
 }

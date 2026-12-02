@@ -28,7 +28,9 @@
   <link rel="icon" href="Imagens/Logo/favicon.png" type="image/png">
 
   <!-- Pré-carrega o vídeo hero para garantir início imediato -->
-  <link rel="preload" href="Videos/hero.mp4" as="video" type="video/mp4">
+  <link rel="preload" href="Videos/hero-drone-mobile.mp4?v=3" as="video" type="video/mp4" media="(max-width: 768px)">
+  <link rel="preload" href="Videos/hero-drone.mp4?v=3" as="video" type="video/mp4" media="(min-width: 769px) and (max-width: 1599px)">
+  <link rel="preload" href="Videos/hero-drone-4k.mp4?v=3" as="video" type="video/mp4" media="(min-width: 1600px)">
 
   <!-- Microsoft Clarity (09/09/2026): gravação de sessão e mapa de calor, pra
        ver o que o visitante faz na página. Modo de Consentimento LIGADO no painel
@@ -96,11 +98,6 @@
       </nav>
 
       <div class="navbar__actions">
-        <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20falar%20com%20um%20especialista."
-          class="btn btn--white navbar__cta" target="_blank" rel="noopener noreferrer"
-          aria-label="Falar com especialista no WhatsApp">
-          Falar no WhatsApp
-        </a>
 
         <button class="navbar__mobile-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
@@ -159,7 +156,9 @@
       <div class="hero__bg">
         <video class="hero__video" autoplay muted loop playsinline webkit-playsinline preload="auto"
           poster="Imagens/Floresta/arvores.jpg" aria-hidden="true">
-          <source src="Videos/hero.mp4" type="video/mp4">
+          <source src="Videos/hero-drone-mobile.mp4?v=3" type="video/mp4" media="(max-width: 768px)">
+          <source src="Videos/hero-drone-4k.mp4?v=3" type="video/mp4" media="(min-width: 1600px)">
+          <source src="Videos/hero-drone.mp4?v=3" type="video/mp4">
         </video>
         <div class="hero__overlay" aria-hidden="true"></div>
         <div class="hero__bg-grid" aria-hidden="true"></div>
