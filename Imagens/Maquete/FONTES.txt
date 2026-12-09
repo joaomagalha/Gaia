@@ -1,0 +1,12 @@
+Assets da maquete 3D (seção Serviços). Todos CC0 (domínio público), Poly Haven, baixados em 02/12/2026.
+
+ceu-entardecer.hdr   ← dikhololo_sunset (Greg Zaal), HDRI 1k
+grama-cor.webp       ← aerial_grass_rock (Rob Tuytel), diff 1k, convertido pra WebP
+grama-normal.webp    ← aerial_grass_rock, nor_gl 1k
+solo-cor.webp        ← red_laterite_soil_stones (Amal Kumar), diff 1k
+solo-normal.webp     ← red_laterite_soil_stones, nor_gl 1k
+casca-cor.webp       ← bark_brown_02 (Poly Haven), diff 1k reduzido pra 512, baixado em 04/12/2026
+folhas.webp          ← LeafSet014 (ambientCG, CC0), Color + Opacity 1k juntos num WebP com transparência, baixado em 04/12/2026
+
+https://polyhaven.com/license
+https://docs.ambientcg.com/license/

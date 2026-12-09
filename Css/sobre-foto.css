@@ -1,0 +1,761 @@
+/* Quem Somos (07/12/2026): título grande sobre foto cheia
+   (referência: Structure Engineering, escolhida pelo João).
+   Foto: versão 1 gerada no Runway a partir da foto real de campo.
+   A foto de campo da Gaia ocupa a seção de ponta a ponta; o título fica em
+   cima à esquerda, o texto curto e o botão numa coluna à direita, e os três
+   fatos numa linha no pé da foto. Texto branco sobre sombra suave. */
+.about {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-5xl) 0 var(--space-2xl);
+  background: #12160F;
+  color: var(--color-white);
+}
+
+/* A foto vira o fundo da seção inteira */
+.about__grade {
+  position: static;
+}
+
+.about__foto {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: #12160F;
+}
+
+.about__foto-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+
+/* Sombra: forte em cima (título), nas laterais (texto) e embaixo (fatos) */
+.about__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(14, 18, 12, 0.55) 0%, rgba(14, 18, 12, 0.25) 55%, rgba(14, 18, 12, 0.45) 100%),
+    linear-gradient(to bottom, rgba(14, 18, 12, 0.78) 0%, rgba(14, 18, 12, 0.5) 45%, rgba(14, 18, 12, 0.35) 65%, rgba(14, 18, 12, 0.8) 100%);
+}
+
+/* Título à esquerda, texto e botão à direita */
+.about__conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-md);
+}
+
+.about__conteudo .overline {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.about__titulo {
+  font-size: var(--text-destaque);
+  line-height: 1.02;
+  font-weight: var(--weight-light);
+  color: var(--color-white);
+  max-width: 16ch;
+}
+
+.about__desc {
+  margin-top: 0;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.about__titulo,
+.about__desc {
+  text-shadow: 0 1px 24px rgba(10, 14, 8, 0.45);
+}
+
+/* Botão: igual à pílula da hero (vidro, contorno e desfoque iguais; João, 07/12/2026) */
+.about__cta {
+  justify-self: start;
+  margin-top: var(--space-xs);
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.about__cta-icone {
+  background: var(--color-white);
+  color: var(--color-deep);
+}
+
+.about__cta:hover {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-deep);
+}
+
+.about__cta:hover .about__cta-icone {
+  background: var(--color-deep);
+  color: var(--color-white);
+}
+
+/* Fatos no pé da foto, em branco, dentro da margem */
+.about__fatos {
+  width: calc(100% - 2 * var(--container-pad));
+  max-width: calc(var(--container-max) - 2 * var(--container-pad));
+  padding-inline: 0;
+  margin-top: var(--space-4xl);
+  border-top-color: rgba(255, 255, 255, 0.28);
+}
+
+.about__fato {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.about__fato-rotulo {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.about__fato-valor {
+  color: var(--color-white);
+}
+
+/* Celular: a lagoa sai de trás do texto e a sombra fica por igual */
+@media (max-width: 767px) {
+  .about__foto-img {
+    object-position: 30% 70%;
+  }
+
+  .about__foto::after {
+    background: linear-gradient(to bottom, rgba(14, 18, 12, 0.82) 0%, rgba(14, 18, 12, 0.66) 55%, rgba(14, 18, 12, 0.85) 100%);
+  }
+}
+
+@media (min-width: 768px) {
+  .about__fato {
+    border-top-color: rgba(255, 255, 255, 0.28);
+  }
+}
+
+@media (min-width: 1024px) {
+  .about__grade {
+    display: block;
+  }
+
+  .about__conteudo {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: var(--space-4xl);
+    align-items: start;
+  }
+
+  .about__conteudo .overline {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .about__titulo {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .about__desc {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: var(--space-xs);
+  }
+
+  .about__cta {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
+/* Camadas sem z-index negativo: foto 0, sombra 1, conteúdo 2 */
+.about__conteudo,
+.about__fatos {
+  position: relative;
+  z-index: 2;
+}
+
+/* ===================================
+   Quem Somos · leitura refinada + entrada animada (07/12/2026, versão A)
+   Vem depois das regras acima e só mexe no que muda.
+=================================== */
+
+/* ---------- 1. Leitura ---------- */
+
+/* Sombra só onde há texto: título (esquerda), menu (topo), fatos (pé)
+   e um halo leve atrás do texto da direita. O meio da foto fica com luz. */
+.about__foto::after {
+  background:
+    radial-gradient(ellipse 42% 46% at 84% 30%, rgba(12, 16, 10, 0.5) 0%, rgba(12, 16, 10, 0) 100%),
+    linear-gradient(to right, rgba(12, 16, 10, 0.72) 0%, rgba(12, 16, 10, 0.42) 38%, rgba(12, 16, 10, 0) 66%),
+    linear-gradient(to bottom, rgba(12, 16, 10, 0.55) 0%, rgba(12, 16, 10, 0) 26%, rgba(12, 16, 10, 0) 58%, rgba(12, 16, 10, 0.78) 100%),
+    rgba(12, 16, 10, 0.12);
+}
+
+.about__titulo {
+  line-height: 1.08;
+  max-width: 14ch;
+  text-wrap: balance;
+}
+
+.about__desc {
+  max-width: 38ch;
+  line-height: var(--leading-body);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* Rótulo com o traço curto, no padrão das outras seções */
+.about__conteudo .overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.about__conteudo .overline::before {
+  content: "";
+  width: 2.8rem;
+  height: 2px;
+  background: currentColor;
+  flex-shrink: 0;
+  transform-origin: left center;
+}
+
+/* Desktop: texto e botão descem até o pé do título, fazendo um bloco só */
+@media (min-width: 1024px) {
+  .about__conteudo {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .about__titulo {
+    grid-row: 2 / 4;
+  }
+
+  .about__desc {
+    grid-row: 2;
+    align-self: end;
+  }
+
+  .about__cta {
+    grid-row: 3;
+    margin-top: var(--space-lg);
+  }
+}
+
+/* Celular: sombra por igual (o texto cobre a foto toda) */
+@media (max-width: 767px) {
+  .about__foto::after {
+    background: linear-gradient(to bottom, rgba(12, 16, 10, 0.8) 0%, rgba(12, 16, 10, 0.62) 55%, rgba(12, 16, 10, 0.85) 100%);
+  }
+}
+
+/* ---------- 2. Entrada animada ----------
+   Só vale quando o JS marcou a seção (.tem-entrada). Sem JS ou com
+   movimento reduzido, tudo aparece parado. Só transform, opacity e
+   clip-path: nada de filter. */
+:root {
+  --entrada-curva: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Foto: abre de baixo para cima e assenta */
+.about.tem-entrada .about__foto {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.4s var(--entrada-curva);
+}
+
+.about.tem-entrada .about__foto-img {
+  scale: 1.14;
+  transition: scale 2.2s var(--entrada-curva);
+}
+
+.about.tem-entrada.is-dentro .about__foto {
+  clip-path: inset(0 0 0 0);
+}
+
+.about.tem-entrada.is-dentro .about__foto-img {
+  scale: 1;
+}
+
+/* Título: cada linha sobe de dentro da sua máscara */
+.about__titulo .linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.about__titulo .linha-in {
+  display: block;
+}
+
+.about.tem-entrada .about__titulo .linha-in {
+  transform: translate3d(0, 110%, 0);
+  transition: transform 1.1s var(--entrada-curva);
+  transition-delay: calc(0.35s + var(--i, 0) * 0.09s);
+}
+
+.about.tem-entrada.is-dentro .about__titulo .linha-in {
+  transform: translate3d(0, 0, 0);
+}
+
+/* Rótulo, texto e botão: sobem e acendem depois do título */
+.about.tem-entrada .about__conteudo .overline,
+.about.tem-entrada .about__desc,
+.about.tem-entrada .about__cta {
+  opacity: 0;
+  transform: translate3d(0, 2.4rem, 0);
+  transition: opacity 0.9s var(--entrada-curva), transform 0.9s var(--entrada-curva);
+}
+
+.about.tem-entrada .about__conteudo .overline { transition-delay: 0.2s; }
+.about.tem-entrada .about__desc { transition-delay: 0.75s; }
+.about.tem-entrada .about__cta { transition-delay: 0.9s; }
+
+.about.tem-entrada.is-dentro .about__conteudo .overline,
+.about.tem-entrada.is-dentro .about__desc,
+.about.tem-entrada.is-dentro .about__cta {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Depois da entrada, o hover do botão volta a ter transição suave como na hero
+   (a transição da entrada sobrescrevia a do fundo e da cor) */
+.about.tem-entrada.is-dentro .about__cta {
+  transition: opacity 0.9s var(--entrada-curva) 0.9s, transform 0.9s var(--entrada-curva) 0.9s,
+    background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+/* Fatos: o texto sobe um por vez */
+.about.tem-entrada .about__fato-rotulo,
+.about.tem-entrada .about__fato-valor {
+  opacity: 0;
+  transform: translate3d(0, 1.6rem, 0);
+  transition: opacity 0.8s var(--entrada-curva), transform 0.8s var(--entrada-curva);
+  transition-delay: calc(1.1s + var(--f, 0) * 0.12s);
+}
+
+.about.tem-entrada.is-dentro .about__fato-rotulo,
+.about.tem-entrada.is-dentro .about__fato-valor {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Do tablet para cima a linha de cada fato se desenha da esquerda para a direita */
+@media (min-width: 768px) {
+  .about__fato {
+    position: relative;
+  }
+
+  .about.tem-entrada .about__fato {
+    border-top-color: transparent;
+  }
+
+  .about.tem-entrada .about__fato::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.28);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1.2s var(--entrada-curva);
+    transition-delay: calc(0.95s + var(--f, 0) * 0.12s);
+  }
+
+  .about.tem-entrada.is-dentro .about__fato::before {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- 3. Escala de texto refinada (07/12/2026) ----------
+   Tamanhos pelos tokens --text-destaque e --text-lead (variables.css).
+   Título menor e em 3 linhas (menos massa); texto da direita no papel novo
+   "corpo grande" (lead); fatos com rótulo menor e valor mais firme. */
+.about__titulo {
+  font-size: var(--text-destaque);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  max-width: 17ch;
+}
+
+.about__desc {
+  font-size: var(--text-lead);
+  line-height: 1.6;
+  max-width: 36ch;
+  font-weight: var(--weight-regular);
+}
+
+.about__conteudo .overline {
+  font-size: var(--text-label);
+  letter-spacing: 0.16em;
+}
+
+.about__fato-rotulo {
+  font-size: var(--text-label);
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.about__fato-valor {
+  font-size: var(--text-lead);
+  font-weight: var(--weight-regular);
+  line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+  .about__fato-valor {
+    margin-top: var(--space-sm);
+  }
+}
+
+@media (max-width: 767px) {
+  .about__desc {
+    max-width: none;
+  }
+
+  .about__fato {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    padding: var(--space-md) 0;
+  }
+
+  .about__fato-valor {
+    line-height: 1.45;
+  }
+}
+
+/* Sem palavra sozinha na última linha; rótulo do fato em uma linha no celular */
+.about__desc,
+.about__fato-valor {
+  text-wrap: pretty;
+}
+
+@media (max-width: 767px) {
+  .about__fato {
+    grid-template-columns: 13rem minmax(0, 1fr);
+  }
+
+  .about__fato-rotulo {
+    letter-spacing: 0.1em;
+  }
+}
+
+/* ===================================
+   Quem Somos · versão 2 (07/12/2026, aprovada pelo João): sem o traço do rótulo,
+   foto com mais luz, "Mato Grosso." em destaque e fatos numa faixa própria.
+   Vem depois das regras acima e só mexe no que muda.
+=================================== */
+
+/* 1. Sem o traço antes de "Quem somos" */
+.about__conteudo .overline::before {
+  content: none;
+}
+
+/* 2. Foto com luz: sombra só atrás do título (esquerda) e do menu (topo);
+   o pé fica por conta da faixa dos fatos. Sai o tom escuro geral. */
+.about__foto::after {
+  background:
+    radial-gradient(ellipse 40% 42% at 84% 30%, rgba(12, 16, 10, 0.42) 0%, rgba(12, 16, 10, 0) 100%),
+    linear-gradient(to right, rgba(12, 16, 10, 0.66) 0%, rgba(12, 16, 10, 0.34) 36%, rgba(12, 16, 10, 0) 62%),
+    linear-gradient(to bottom, rgba(12, 16, 10, 0.5) 0%, rgba(12, 16, 10, 0) 24%, rgba(12, 16, 10, 0) 64%, rgba(12, 16, 10, 0.5) 100%);
+}
+
+/* 3. "Mato Grosso." em sálvia clara: o diferencial salta do título */
+.about__titulo .destaque {
+  color: #CBD6A6;
+}
+
+/* 4. Fatos numa faixa escura translúcida, com divisória fina entre eles */
+@media (min-width: 768px) {
+  .about__fatos {
+    column-gap: 0;
+    padding: var(--space-lg) 0;
+    background: rgba(12, 16, 10, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md, 1.2rem);
+  }
+
+  .about__fato,
+  .about.tem-entrada .about__fato {
+    padding: 0 var(--space-xl);
+    border-top: 0;
+  }
+
+  .about__fato + .about__fato {
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .about.tem-entrada .about__fato::before {
+    content: none;
+  }
+
+  /* a faixa entra junto com os fatos */
+  .about.tem-entrada .about__fatos {
+    opacity: 0;
+    transform: translate3d(0, 2.4rem, 0);
+    transition: opacity 0.9s var(--entrada-curva), transform 0.9s var(--entrada-curva);
+    transition-delay: 0.95s;
+  }
+
+  .about.tem-entrada.is-dentro .about__fatos {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (max-width: 767px) {
+  .about__fatos {
+    padding: 0 var(--space-md);
+    background: rgba(12, 16, 10, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md, 1.2rem);
+  }
+
+  .about__fato:last-child {
+    border-bottom: 0;
+  }
+
+  /* dentro da faixa a coluna fica estreita: rótulo em cima, valor embaixo */
+  .about__fato {
+    display: block;
+  }
+
+  .about__fato-valor {
+    margin-top: var(--space-2xs, 0.4rem);
+  }
+}
+
+/* ===================================
+   Quem Somos · faixa dos fatos em vidro fosco branco, bem transparente, só um detalhe
+   (07/12/2026, aprovada pelo João). Substitui o preto translúcido da versão 2.
+=================================== */
+.about__fatos {
+  background: rgba(255, 255, 255, 0.035);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 768px) {
+  .about__fato + .about__fato {
+    border-left-color: rgba(255, 255, 255, 0.14);
+  }
+}
+
+@media (max-width: 767px) {
+  .about__fato {
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.about__fato-rotulo {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.about__fato-rotulo,
+.about__fato-valor {
+  text-shadow: 0 1px 14px rgba(10, 14, 8, 0.5);
+}
+
+/* Navegador sem desfoque: volta o tom escuro, pra leitura nunca cair */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .about__fatos {
+    background: rgba(12, 16, 10, 0.5);
+  }
+}
+
+/* ===================================
+   Quem Somos · faixa dos fatos mais enxuta e seção um pouco menor
+   (07/12/2026, aprovada pelo João). Fatos no tamanho de corpo, numa linha só;
+   a seção ocupa 85% da tela e encolhe até o limite do conteúdo.
+=================================== */
+.about {
+  min-height: 85vh;
+  min-height: 85svh;
+}
+
+.about__fato-valor {
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+
+@media (min-width: 768px) {
+  .about__fatos {
+    padding: var(--space-lg) 0;
+  }
+
+  .about__fato,
+  .about.tem-entrada .about__fato {
+    padding: 0 var(--space-lg);
+  }
+
+  .about__fato-valor {
+    margin-top: var(--space-sm);
+  }
+}
+
+/* ===================================
+   Quem Somos · texto em dois níveis (08/12/2026, aprovado pelo João, "B refinada").
+   A frase principal manda (lead, branca, "regularização ambiental" em sálvia
+   como o "Mato Grosso." do título); o como fazemos vem embaixo, menor e mais
+   suave, separado por uma divisória fina no traço da faixa de fatos.
+=================================== */
+.about__desc {
+  max-width: 34ch;
+}
+
+.about__desc-lead {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+  color: var(--color-white);
+  text-wrap: balance;
+}
+
+.about__desc-destaque {
+  font-style: normal;
+  white-space: nowrap;
+  color: #CBD6A6;
+}
+
+.about__desc-apoio {
+  margin: var(--space-md) 0 0;
+  padding-top: var(--space-md);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: var(--text-body);
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.7);
+  text-wrap: pretty;
+}
+
+@media (max-width: 767px) {
+  .about__desc {
+    max-width: none;
+  }
+}
+
+/* ===================================
+   Quem Somos · faixa dos fatos ainda mais transparente e refinada
+   (08/12/2026, aprovada pelo João). Desfoque leve (a mata aparece por trás),
+   rótulos em sálvia como "Mato Grosso." e "regularização ambiental", contorno
+   e divisórias mais finos. Contraste medido no pixel: valores 7,8:1, rótulos 5,4:1.
+=================================== */
+.about__fatos {
+  background: rgba(255, 255, 255, 0.015);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.about__fato-rotulo {
+  color: #CBD6A6;
+}
+
+.about__fato-valor {
+  color: rgba(255, 255, 255, 0.96);
+}
+
+.about__fato-rotulo,
+.about__fato-valor {
+  text-shadow: 0 1px 3px rgba(10, 14, 8, 0.55), 0 0 18px rgba(10, 14, 8, 0.55);
+}
+
+@media (min-width: 768px) {
+  .about__fato + .about__fato {
+    border-left-color: rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* ===================================
+   Quem Somos · leitura fácil e fecho em texto (09/12/2026)
+   A faixa de vidro dos 3 fatos ("não profissional", "difícil de ler") e depois
+   a faixa verde sólida foram recusadas. Os fatos viraram uma frase no pé da
+   foto, alinhada ao título, separada por um fio fino; o texto da direita
+   ganhou branco a 90% e um halo local mais forte.
+=================================== */
+.about__rodape {
+  position: relative;
+  z-index: 2;
+  margin-top: var(--space-4xl);
+}
+
+.about__fecho {
+  margin: 0;
+  padding-top: var(--space-xl);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  color: var(--color-white);
+  text-wrap: balance;
+  text-shadow: 0 1px 24px rgba(10, 14, 8, 0.45);
+}
+
+.about__fecho-destaque {
+  font-style: normal;
+  color: #CBD6A6;
+}
+
+/* Desktop: a frase ocupa a coluna do título (7 de 11), o fio vai na largura toda */
+@media (min-width: 1024px) {
+  .about__fecho {
+    padding-right: calc(4 / 11 * 100% + var(--space-4xl));
+  }
+}
+
+/* Texto de apoio: branco quase cheio (era 70%) */
+.about__desc-apoio {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Halo local atrás da coluna da direita e sombra mais firme no pé, atrás do fecho */
+.about__foto::after {
+  background:
+    radial-gradient(ellipse 52% 60% at 82% 34%, rgba(12, 16, 10, 0.66) 0%, rgba(12, 16, 10, 0.4) 55%, rgba(12, 16, 10, 0) 100%),
+    linear-gradient(to right, rgba(12, 16, 10, 0.72) 0%, rgba(12, 16, 10, 0.42) 38%, rgba(12, 16, 10, 0) 66%),
+    linear-gradient(to bottom, rgba(12, 16, 10, 0.55) 0%, rgba(12, 16, 10, 0) 26%, rgba(12, 16, 10, 0) 55%, rgba(12, 16, 10, 0.82) 100%),
+    rgba(12, 16, 10, 0.12);
+}
+
+@media (max-width: 767px) {
+  .about__foto::after {
+    background: linear-gradient(to bottom, rgba(12, 16, 10, 0.8) 0%, rgba(12, 16, 10, 0.62) 55%, rgba(12, 16, 10, 0.85) 100%);
+  }
+}
+
+/* Quem Somos sem espaço vazio (09/12/2026, João): a seção deixa de ocupar
+   85% da tela e passa a ter só a altura do conteúdo, com respiro igual em
+   cima e embaixo. */
+.about {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: var(--space-5xl) 0;
+}
+
+/* Quem Somos em faixa (09/12/2026, João: "algo mais simples mas
+   profissional, que ocupe uma faixa"). Menos respiro e a coluna da
+   direita mais larga, para o texto ficar em menos linhas. */
+@media (min-width: 1024px) {
+  .about { padding: var(--space-4xl) 0; }
+
+  .about__conteudo {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: var(--space-3xl);
+  }
+
+  .about__titulo { max-width: 18ch; }
+  .about__desc { max-width: 54ch; }
+  .about__desc-lead { text-wrap: pretty; }
+}

@@ -1,11 +1,25 @@
-// Vídeo hero — autoplay em todos os dispositivos
-const heroVideo = document.querySelector('.hero__video');
+// Vídeo hero — autoplay em todos os dispositivos (só roda se o fundo for <video>;
+// com imagem estática na hero, não faz nada)
+const heroVideo = document.querySelector('video.hero__video');
 if (heroVideo) {
   heroVideo.muted = true;
   heroVideo.playbackRate = 1.0;
   heroVideo.play().catch(() => {});
 }
 
+
+// Hero leve (09/12/2026): as fotos de dia e de pôr do sol só aparecem aos
+// 5,5 s e 12,5 s, então só baixam depois que a página abriu. Antes as 3 vinham
+// juntas na abertura (até 2,4 MB em tela retina).
+function carregarFotosHero() {
+  document.querySelectorAll('.hero__video[data-srcset]').forEach((img) => {
+    img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    img.removeAttribute('data-srcset');
+  });
+}
+if (document.readyState === 'complete') carregarFotosHero();
+else window.addEventListener('load', carregarFotosHero, { once: true });
 
 // AOS
 AOS.init({
@@ -24,6 +38,28 @@ function updateNavbar() {
 
 window.addEventListener('scroll', updateNavbar, { passive: true });
 updateNavbar();
+
+// Hero fixa: a próxima seção sobe por cima. Enquanto é coberta, a hero
+// escurece e a foto cresce de leve (--hero-cover vai de 0 a 1).
+const hero = document.querySelector('.hero');
+let heroTicking = false;
+
+function updateHeroCover() {
+  heroTicking = false;
+  if (!hero) return;
+  const t = Math.min(Math.max(window.scrollY / hero.offsetHeight, 0), 1);
+  // Curva suave (começa devagar e acelera), pra não parecer mecânico
+  const p = t * t * (3 - 2 * t);
+  hero.style.setProperty('--hero-cover', p.toFixed(3));
+}
+
+window.addEventListener('scroll', () => {
+  if (!heroTicking) {
+    heroTicking = true;
+    requestAnimationFrame(updateHeroCover);
+  }
+}, { passive: true });
+updateHeroCover();
 
 // Dropdown desktop
 const dropdownItem = document.querySelector('.navbar__item--dropdown');
@@ -60,7 +96,9 @@ if (dropdownBtn) {
   if (!section) return;
 
   const content = section.querySelector('.cta-final__content');
-  const media   = section.querySelector('.cta-final__media');
+  // o fundo mora no invólucro .fechamento (CTA + rodapé em caixa, 09/12/2026)
+  const fundo   = section.closest('.fechamento') || section;
+  const media   = fundo.querySelector('.cta-final__media');
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* — Scroll-reveal entrance — */
@@ -87,7 +125,7 @@ if (dropdownBtn) {
       const rect     = section.getBoundingClientRect();
       const progress = rect.top / window.innerHeight;   // -1 → 1
       const offset   = progress * 40;                   // ± 40 px max
-      section.style.setProperty('--cta-parallax', offset.toFixed(2));
+      fundo.style.setProperty('--cta-parallax', offset.toFixed(2));
       rafId = null;
     }
 

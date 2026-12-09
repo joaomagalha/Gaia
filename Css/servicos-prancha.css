@@ -1,0 +1,159 @@
+/* Serviços · prancha técnica (aprovada pelo João em 07/12/2026).
+   Papel sálvia bem claro, moldura fina afastada do conteúdo, régua nos quatro
+   lados e a coordenada de Cuiabá cortando a linha de cima, como legenda de mapa.
+   Tudo o que é da seção (texto, dica, "Ver tudo") fica dentro da moldura. */
+.servicos {
+  --prancha-papel: #F3F5EF;
+  --prancha-linha: rgba(46, 50, 36, 0.16);
+  --prancha-traco: rgba(46, 50, 36, 0.2);
+  --prancha-traco-forte: rgba(46, 50, 36, 0.34);
+  --prancha-topo: 9.2rem;
+  --prancha-lado: var(--space-sm);
+  --prancha-base: var(--space-sm);
+  --prancha-passo: 2.4rem;
+  --prancha-passo-forte: 12rem;
+  --prancha-tam: 0.5rem;
+  --prancha-tam-forte: 1rem;
+}
+
+.servicos__pin {
+  position: sticky;
+  isolation: isolate;
+  /* Monitor grande (09/12/2026): a seção ia de ponta a ponta, com margem
+     diferente da nav e das outras seções (caixa de 144rem centralizada).
+     Agora fica centralizada numa caixa de 152rem: alinhada às margens do
+     resto, só um pouco mais larga. O fundo continua de ponta a ponta.
+     Até 1520 px a conta dá 0: nada muda. */
+  padding-inline: max(0px, calc((100% - var(--container-max-servicos)) / 2));
+  background: radial-gradient(ellipse 80% 70% at 62% 52%, #F7F8F4 0%, var(--prancha-papel) 60%, #EEF1E8 100%);
+}
+
+/* Moldura + régua (traço curto a cada 2,4rem, longo a cada 12rem) */
+.servicos__pin::before {
+  content: "";
+  position: absolute;
+  top: var(--prancha-topo);
+  right: var(--prancha-lado);
+  bottom: var(--prancha-base);
+  left: var(--prancha-lado);
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--prancha-linha);
+  background:
+    repeating-linear-gradient(90deg, var(--prancha-traco-forte) 0 1px, transparent 1px var(--prancha-passo-forte)) top left / 100% var(--prancha-tam-forte) no-repeat,
+    repeating-linear-gradient(90deg, var(--prancha-traco) 0 1px, transparent 1px var(--prancha-passo)) top left / 100% var(--prancha-tam) no-repeat,
+    repeating-linear-gradient(90deg, var(--prancha-traco-forte) 0 1px, transparent 1px var(--prancha-passo-forte)) bottom left / 100% var(--prancha-tam-forte) no-repeat,
+    repeating-linear-gradient(90deg, var(--prancha-traco) 0 1px, transparent 1px var(--prancha-passo)) bottom left / 100% var(--prancha-tam) no-repeat,
+    repeating-linear-gradient(180deg, var(--prancha-traco-forte) 0 1px, transparent 1px var(--prancha-passo-forte)) top left / var(--prancha-tam-forte) 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--prancha-traco) 0 1px, transparent 1px var(--prancha-passo)) top left / var(--prancha-tam) 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--prancha-traco-forte) 0 1px, transparent 1px var(--prancha-passo-forte)) top right / var(--prancha-tam-forte) 100% no-repeat,
+    repeating-linear-gradient(180deg, var(--prancha-traco) 0 1px, transparent 1px var(--prancha-passo)) top right / var(--prancha-tam) 100% no-repeat;
+}
+
+/* Legenda: coordenada cortando a linha de cima, à direita */
+.servicos__pin::after {
+  content: "15°35′S  ·  56°05′W  ·  Mato Grosso";
+  white-space: pre;
+  position: absolute;
+  top: var(--prancha-topo);
+  right: calc(var(--prancha-lado) + var(--space-xl));
+  transform: translateY(-50%);
+  z-index: -1;
+  pointer-events: none;
+  padding: 0 var(--space-sm);
+  background: var(--prancha-papel);
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(46, 50, 36, 0.5);
+}
+
+.servicos__mapa.vai-3d,
+.servicos__mapa.tem-3d {
+  background: transparent;
+}
+
+/* Celular e tablet: legenda curta e respiro embaixo da lista */
+@media (max-width: 1023px) {
+  .servicos__pin::after {
+    content: "15°35′S  ·  56°05′W";
+    right: calc(var(--prancha-lado) + var(--space-md));
+  }
+
+  .servicos__lado {
+    padding-bottom: var(--space-xl);
+  }
+
+  .servicos__dica {
+    right: var(--space-lg);
+  }
+}
+
+/* Desktop: moldura com mais margem e o conteúdo bem dentro dela */
+@media (min-width: 1024px) {
+  .servicos {
+    --prancha-topo: 9.6rem;
+    --prancha-lado: var(--space-lg);
+    --prancha-base: var(--space-lg);
+    --prancha-tam: 0.6rem;
+    --prancha-tam-forte: 1.2rem;
+  }
+
+  .servicos__lado {
+    padding-top: var(--space-5xl);
+    padding-bottom: calc(var(--space-2xl) + var(--space-lg));
+  }
+
+  .servicos__dica {
+    right: var(--space-2xl);
+    bottom: var(--space-2xl);
+  }
+
+  .servicos__zoom {
+    bottom: var(--space-2xl);
+  }
+}
+
+/* Tela de 1024 a 1279: altura menor, então menos respiro em cima e embaixo
+   para o botão não encostar na lista */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .servicos__lado {
+    padding-top: calc(var(--space-4xl) + var(--space-md));
+    padding-bottom: calc(var(--space-2xl) + var(--space-sm));
+  }
+}
+
+/* Janela do desenho: uma linha fina separa a legenda (texto) da área da
+   maquete, como numa prancha técnica. O limite do 3D vira a borda da janela. */
+.servicos__mapa::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--prancha-linha);
+  left: var(--prancha-lado);
+  right: var(--prancha-lado);
+  bottom: 0;
+  height: 1px;
+}
+
+@media (min-width: 1024px) {
+  .servicos__mapa::after {
+    left: 0;
+    right: auto;
+    top: var(--prancha-topo);
+    bottom: var(--prancha-base);
+    width: 1px;
+    height: auto;
+  }
+}
+
+
+/* 07/12/2026: o João não quis mais a régua em volta. Moldura, régua e
+   coordenada desligadas; ficam o papel claro e a linha que separa o texto da maquete. */
+.servicos__pin::before,
+.servicos__pin::after {
+  content: none;
+}

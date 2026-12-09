@@ -1,0 +1,162 @@
+/* ===================================
+   CATÁLOGO · página "todos os serviços" (v6, 09/12/2026)
+   Por frente, 2 cards grandes por linha com o MESMO cartão da vitrine do
+   index (classes .vitrine__*, de Css/vitrine.css): foto, degradê suave,
+   nome, 1 linha e a seta redonda. Aqui só a grade e o tamanho do cartão.
+   Frente com número ímpar: o último vira panorâmico.
+   Miolo gerado por ../ferramentas/gerar_servicos.py. Sem JS.
+   Tipografia só por token do design system (regra 14).
+=================================== */
+.catalogo {
+  padding: var(--space-3xl) 0 var(--space-4xl);
+  background: var(--color-white);
+}
+
+/* ---------- Atalhos das frentes ---------- */
+.catalogo__indice { margin-bottom: var(--space-3xl); }
+
+.catalogo__indice ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.catalogo__atalho {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.5rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-deep);
+  border: 1px solid rgba(46, 50, 36, 0.22);
+  border-radius: var(--radius-pill);
+  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+}
+
+.catalogo__atalho:hover { background: var(--color-deep); border-color: var(--color-deep); color: var(--color-white); }
+.catalogo__atalho:focus-visible { outline: 2px solid var(--color-mid); outline-offset: 3px; }
+
+/* ---------- Frente ---------- */
+.catalogo__grupo { scroll-margin-top: 10rem; }
+.catalogo__grupo + .catalogo__grupo { margin-top: var(--space-4xl); }
+
+.catalogo__cabeca {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-md);
+  margin-bottom: var(--space-2xl);
+  border-bottom: 1px solid rgba(46, 50, 36, 0.10);
+}
+
+.catalogo__num,
+.catalogo__titulo {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-light);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-display);
+}
+
+.catalogo__num { color: var(--color-sage); }
+.catalogo__titulo { color: var(--color-forest); }
+
+.catalogo__contagem {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-sage);
+}
+
+/* ---------- Grade: 2 por linha ---------- */
+.catalogo__grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-lg);
+}
+
+/* ímpar: o último ocupa a linha toda */
+.catalogo__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ---------- Tamanho do cartão da vitrine nesta página ---------- */
+.catalogo__grade .catalogo__cartao {
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 21 / 9; }
+
+/* texto do cartão nesta página: hierarquia clara sobre a foto
+   (selo da sigla vem do vitrine.css, nome forte e curto, linha discreta, seta cheia) */
+.catalogo__grade .vitrine__texto {
+  padding: var(--space-xl);
+  text-shadow: 0 1px 1.6rem rgba(20, 25, 16, 0.35);
+}
+
+.catalogo__grade .vitrine__nome {
+  max-width: 22ch;
+  font-size: var(--text-h3);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.catalogo__grade .vitrine__linha {
+  margin-top: var(--space-xs);
+  max-width: 42ch;
+  color: rgba(255, 255, 255, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* seta cheia: o ponto de ação aparece sem precisar de hover */
+.catalogo__grade .vitrine__seta {
+  width: 4.4rem;
+  height: 4.4rem;
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-deep);
+  text-shadow: none;
+}
+
+@media (hover: hover) {
+  .catalogo__grade .catalogo__cartao:hover .vitrine__seta { background: var(--color-mid); border-color: var(--color-mid); color: var(--color-white); }
+}
+
+/* ---------- Computador pequeno ---------- */
+@media (max-width: 1279px) {
+  .catalogo__grade .catalogo__cartao { aspect-ratio: 1 / 1; }
+  .catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 16 / 9; }
+  .catalogo__grade .vitrine__texto { padding: var(--space-lg); }
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1023px) {
+  /* o botão de voltar desce pro canto: no meio da tela ele cobria o texto */
+  .btn-back.catalogo-voltar { top: auto; bottom: 2rem; transform: none; }
+  .catalogo__grade .catalogo__cartao { aspect-ratio: 4 / 5; }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 767px) {
+  .catalogo { padding: var(--space-2xl) 0 var(--space-3xl); }
+  .catalogo__indice { margin-bottom: var(--space-2xl); }
+  .catalogo__grupo + .catalogo__grupo { margin-top: var(--space-3xl); }
+  .catalogo__cabeca { flex-wrap: wrap; column-gap: var(--space-sm); row-gap: var(--space-2xs); margin-bottom: var(--space-lg); }
+  .catalogo__contagem { margin-left: 0; flex-basis: 100%; }
+  .catalogo__grade { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .catalogo__grade .catalogo__cartao,
+  .catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 4 / 5; }
+}

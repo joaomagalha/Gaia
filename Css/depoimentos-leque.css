@@ -1,0 +1,71 @@
+/* Depoimentos em leque (TESTE, 09/12/2026): 3 cartões sobrepostos e girados,
+   como no exemplo que o João mandou. Só tipografia dos tokens existentes.
+   Para desfazer: tirar a classe .testimonials__grid--leque do index.html
+   (e este arquivo). Abaixo de 1024 px volta a ser a pilha de sempre. */
+@media (min-width: 1024px) {
+  .testimonials__grid--leque {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    padding: var(--space-3xl) 0 var(--space-4xl);
+  }
+
+  .testimonials__grid--leque .testimonial-card {
+    --giro: 0deg;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 48rem;
+    min-height: 38rem;
+    padding: var(--space-2xl) var(--space-2xl) var(--space-xl);
+    margin-inline: -3.2rem;
+    border-radius: var(--radius-lg);
+    background: var(--color-white);
+    box-shadow: 0 2.4rem 3.2rem rgba(18, 22, 15, 0.10);
+    transform: rotate(var(--giro));
+    transform-origin: 50% 90%;
+    transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s, border-color .3s;
+  }
+
+  .testimonials__grid--leque .testimonial-card:nth-child(1) { --giro: -8deg; z-index: 1; }
+  .testimonials__grid--leque .testimonial-card:nth-child(2) { --giro: -4deg;  z-index: 2; }
+  .testimonials__grid--leque .testimonial-card:nth-child(3) { --giro: 0deg;   z-index: 3; }
+
+  .testimonials__grid--leque .testimonial-card:hover {
+    transform: rotate(0deg) translateY(-1.6rem);
+    box-shadow: 0 3.2rem 4.8rem rgba(18, 22, 15, 0.18);
+    z-index: 5;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .testimonials__grid--leque .testimonial-card { min-height: 38rem; margin-inline: -1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .testimonials__grid--leque .testimonial-card { transition: none; }
+}
+
+/* Chamada pra avaliar no Google (substitui as métricas e o botão de baixo) */
+.testimonials__avaliar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+  text-align: center;
+  padding-top: var(--space-2xl);
+  border-top: 1px solid rgba(46, 50, 36, 0.10);
+}
+
+.testimonials__avaliar-texto {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-mist);
+  max-width: 44ch;
+}
+
+.testimonials__avaliar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}

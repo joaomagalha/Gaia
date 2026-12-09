@@ -1,0 +1,235 @@
+/* ===================================
+   NOSSOS SERVIÇOS · vitrine do index (v1, 09/12/2026)
+   A galeria que já existia (1 foto grande + 2 menores), com acabamento
+   novo: fundo branco, título fino, cartão só com nome e uma linha.
+   No máximo 3 itens; o resto mora na página "todos os serviços".
+=================================== */
+.vitrine {
+  position: relative;
+  padding: var(--space-4xl) 0;
+  background: var(--color-white);
+}
+
+/* divisória: o mesmo fio das outras seções, na largura do conteúdo */
+.vitrine::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
+  right: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
+  height: 1px;
+  background: rgba(46, 50, 36, 0.10);
+}
+
+/* ---------- Cabeçalho (mesmo desenho da Como Trabalhamos) ---------- */
+/* cabeça editorial (09/12/2026): rótulo, título e texto num bloco só à
+   esquerda; o botão à direita, na linha da base do texto. Todo o texto
+   fica em cima dos cards, alinhado numa coluna. */
+.vitrine__cabeca {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-2xl);
+}
+
+.vitrine__intro { max-width: 68rem; }
+
+.vitrine__titulo {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-light);
+  color: var(--color-forest);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-display);
+}
+
+.vitrine__lead {
+  margin-top: var(--espaco-titulo-subtitulo, 1.6rem);
+  max-width: 56ch;
+  font-size: var(--text-body);
+  color: var(--color-mist);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+/* ---------- Grade: 1 grande + 2 menores ---------- */
+.vitrine__grade {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: var(--space-lg);
+}
+
+.vitrine__cartao {
+  position: relative;
+  display: block;
+  min-height: 27rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-deep);
+  color: var(--color-white);
+  isolation: isolate;
+}
+
+.vitrine__cartao--grande {
+  grid-row: span 2;
+  min-height: 56rem;
+}
+
+.vitrine__foto {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* overlay (09/12/2026): a foto fica clara em cima e escurece só embaixo,
+   onde mora o texto. O véu de 0,24 na foto toda deixou tudo escuro
+   (João, 09/12); agora quase nada no alto e o peso no terço de baixo.
+   Vale pro index e pra página de serviços, que usa este mesmo cartão. */
+.vitrine__cartao::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, rgba(30, 37, 24, 0.84) 0%, rgba(30, 37, 24, 0.5) 26%, rgba(30, 37, 24, 0.12) 48%, rgba(30, 37, 24, 0) 62%),
+    rgba(30, 37, 24, 0.05);
+  pointer-events: none;
+}
+
+.vitrine__texto {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--space-md);
+  padding: var(--space-lg);
+}
+
+.vitrine__cartao--grande .vitrine__texto { padding: var(--space-xl); }
+
+.vitrine__nome {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-tight);
+}
+
+.vitrine__cartao--grande .vitrine__nome {
+  font-size: var(--text-h3);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-display);
+}
+
+.vitrine__linha {
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  color: rgba(255, 255, 255, 0.82);
+  max-width: 36ch;
+}
+
+.vitrine__seta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  font-size: var(--text-sm);
+  transition: background var(--transition-base), color var(--transition-base), border-color var(--transition-base);
+}
+
+.vitrine__seta i { transform: rotate(-45deg); transition: transform var(--transition-base); }
+
+@media (hover: hover) {
+  .vitrine__cartao:hover .vitrine__foto { transform: scale(1.04); }
+  .vitrine__cartao:hover .vitrine__seta { background: var(--color-white); border-color: var(--color-white); color: var(--color-deep); }
+  .vitrine__cartao:hover .vitrine__seta i { transform: rotate(0deg); }
+}
+
+.vitrine__cartao:focus-visible { outline: 2px solid var(--color-mid); outline-offset: 4px; }
+
+/* ---------- Rodapé: botão pílula (molde do .about__cta) ---------- */
+/* botão cheio: é a ação principal da seção */
+.vitrine__cta {
+  flex-shrink: 0;
+  margin-bottom: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: 0.5rem 0.5rem 0.5rem 2.2rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+  background: var(--color-deep);
+  border: 1px solid var(--color-deep);
+  border-radius: var(--radius-pill);
+  transition: background var(--transition-base), border-color var(--transition-base);
+}
+
+.vitrine__cta-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-deep);
+  font-size: var(--text-sm);
+}
+
+.vitrine__cta-icone i { transform: rotate(-45deg); transition: transform var(--transition-base); }
+.vitrine__cta:hover { background: var(--color-mid); border-color: var(--color-mid); }
+.vitrine__cta:hover .vitrine__cta-icone i { transform: rotate(0deg); }
+
+/* ---------- Tablet e celular: uma coluna ---------- */
+@media (max-width: 1023px) {
+  .vitrine { padding: var(--space-3xl) 0; }
+  .vitrine__cabeca { flex-direction: column; align-items: flex-start; gap: var(--space-lg); margin-bottom: var(--space-xl); }
+  .vitrine__grade { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-md); }
+  .vitrine__cartao,
+  .vitrine__cartao--grande { grid-row: auto; min-height: 0; aspect-ratio: 4 / 3; }
+  .vitrine__cartao--grande .vitrine__texto { padding: var(--space-lg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vitrine__foto,
+  .vitrine__seta,
+  .vitrine__seta i,
+  .vitrine__cta-icone i { transition: none; }
+}
+
+/* selo da sigla: só um detalhe, em vidro branco transparente, no tom do
+   "Fale com a Gaia" do Quem Somos (.about__cta). 09/12/2026, pedido do João. */
+.vitrine__selo {
+  display: inline-block;
+  margin-bottom: var(--space-xs);
+  padding: 0.2rem 0.8rem;
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  text-shadow: none;
+  color: rgba(255, 255, 255, 0.92);
+  /* Leveza (09/12/2026): sem desfoque. Eram 22 selos com blur na página de
+     serviços; o vidro agora é só translucidez, um pouco mais clara pra
+     manter a leitura de vidro sobre o degradê escuro da foto. */
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-pill);
+}

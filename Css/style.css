@@ -240,10 +240,9 @@ button {
   left: 0;
   right: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  /* Transparente no topo da página; ganha fundo só depois do scroll */
+  background: transparent;
+  border-bottom: 1px solid transparent;
   transition: background var(--transition-slow), box-shadow var(--transition-slow), border-color var(--transition-slow);
   /* Promove a barra para uma camada própria de GPU: repaint em sincronia
      com o scroll e evita o flicker/sumiço dos ícones sob o backdrop-filter */
@@ -252,10 +251,21 @@ button {
 }
 
 .navbar.scrolled {
-  background: var(--color-deep);
-  border-bottom-color: transparent;
-  box-shadow: var(--shadow-md);
-  /* Fundo já é opaco aqui — desligar o blur economiza GPU e remove o glitch */
+  /* Vidro fosco verde, quase transparente. Leveza (09/12/2026): desfoque
+     26 → 12 px (o custo cresce com o raio e é refeito a cada quadro da
+     rolagem); o verde sobe um pouco (0,34 → 0,40) pra manter o fosco */
+  background: rgba(46, 50, 36, 0.40);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border-bottom-color: rgba(255, 255, 255, 0.10);
+  box-shadow: 0 8px 32px rgba(18, 22, 15, 0.12);
+}
+
+/* Em cima da maquete 3D o desfoque seria refeito a cada quadro (a página
+   caía de 60 para ~40 quadros/s). Lá a barra fica sólida, no mesmo tom
+   que o vidro tem sobre o fundo areia. O Js/servicos.js liga a classe. */
+.nav-sobre-maquete .navbar.scrolled {
+  background: rgb(176, 175, 165);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -267,6 +277,7 @@ button {
   padding: 2rem var(--container-pad);
   max-width: var(--container-max);
   margin-inline: auto;
+  position: relative;
 }
 
 .navbar__logo-img {
@@ -288,9 +299,14 @@ button {
   position: relative;
 }
 
+.navbar:not(.scrolled) .navbar__link {
+  /* Sombra quase imperceptível: só separa o branco do céu claro */
+  text-shadow: 0 0 1.6rem rgba(18, 22, 15, 0.18), 0 1px 2px rgba(18, 22, 15, 0.10);
+}
+
 .navbar__link {
-  font-size: 1.5rem;
-  font-weight: var(--weight-medium);
+  font-size: var(--text-btn);
+  font-weight: var(--weight-regular);
   color: var(--color-white);
   cursor: pointer;
   display: flex;
@@ -553,10 +569,15 @@ button {
    HERO
 =================================== */
 .hero {
-  position: relative;
-  min-height: 95dvh;
+  /* Fica presa no topo; a próxima seção sobe por cima dela */
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: flex-end;
   overflow: hidden;
 }
 
@@ -566,6 +587,43 @@ button {
   z-index: 0;
 }
 
+/* Escurece a hero enquanto ela é coberta (--hero-cover vem do main.js) */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #12160F;
+  opacity: calc(var(--hero-cover, 0) * 0.45);
+  pointer-events: none;
+}
+
+/* Seções depois da hero passam por cima dela; fundo branco só onde a
+   seção não tem fundo próprio (:where não pesa na especificidade) */
+.hero ~ section {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sombra bem difusa na borda da seção que sobe, pra separar da foto */
+.hero + section {
+  box-shadow: 0 -1.6rem 4.8rem rgba(18, 22, 15, 0.16);
+}
+
+/* Título, botão e rodapé sobem um pouco mais devagar e somem com suavidade */
+.hero__content,
+.hero__footer {
+  transform: translateY(calc(var(--hero-cover, 0) * -6rem));
+  opacity: calc(1 - var(--hero-cover, 0) * 1.4);
+  /* Só transform: "will-change: opacity" isola o fundo e o vidro do botão
+     deixava de desfocar a foto (João, 08/12/2026) */
+  will-change: transform;
+}
+
+:where(.hero ~ section) {
+  background-color: var(--color-white);
+}
+
 .hero__video {
   position: absolute;
   inset: 0;
@@ -573,80 +631,93 @@ button {
   height: 100%;
   display: block;
   object-fit: cover;
-  object-position: center;
+  object-position: center 65%;
+  transform: scale(calc(1 + var(--hero-cover, 0) * 0.035));
+  transform-origin: center 65%;
+  will-change: transform;
+}
+
+/* Troca das fotos: amanhecer (base) → dia → pôr do sol, em fade (só opacity) */
+.hero__video--2,
+.hero__video--3 {
+  opacity: 0;
+  animation: 21s ease-in-out infinite;
+}
+
+.hero__video--2 {
+  animation-name: heroFoto2;
+  animation-delay: 5.5s;
+}
+
+.hero__video--3 {
+  animation-name: heroFoto3;
+  animation-delay: 12.5s;
+}
+
+@keyframes heroFoto2 {
+  0%   { opacity: 0; }
+  7%   { opacity: 1; }
+  50%  { opacity: 1; }
+  52%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes heroFoto3 {
+  0%   { opacity: 0; }
+  7%   { opacity: 1; }
+  38%  { opacity: 1; }
+  45%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__video--2,
+  .hero__video--3 {
+    animation: none;
+  }
 }
 
 .hero__overlay {
   position: absolute;
   inset: 0;
-  /* Sombra suave que nasce no canto superior esquerdo e cobre só a área do texto */
-  background: radial-gradient(
-    ellipse 80% 100% at 0% 30%,
-    rgba(18, 22, 15, 0.55) 0%,
-    rgba(18, 22, 15, 0.38) 35%,
-    rgba(18, 22, 15, 0.14) 65%,
-    rgba(18, 22, 15, 0) 100%
-  );
+  /* 1) Faixa suave no topo, atrás da nav
+     2) Degradê de baixo pra cima, atrás do título e do rodapé */
+  background:
+    linear-gradient(
+      to bottom,
+      rgba(18, 22, 15, 0.42) 0%,
+      rgba(18, 22, 15, 0.24) 9%,
+      rgba(18, 22, 15, 0.08) 18%,
+      rgba(18, 22, 15, 0) 26%
+    ),
+    linear-gradient(
+      to top,
+      rgba(18, 22, 15, 0.72) 0%,
+      rgba(18, 22, 15, 0.42) 22%,
+      rgba(18, 22, 15, 0.12) 45%,
+      rgba(18, 22, 15, 0) 60%
+    );
 }
 
-/* DS3: grid overlay decorativo sobre o vídeo */
-.hero__bg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-  background-size: 50px 50px;
-  pointer-events: none;
-  mask-image: radial-gradient(ellipse at 30% 50%, black 30%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse at 30% 50%, black 30%, transparent 80%);
-}
-
+/* Título e link no canto inferior esquerdo */
 .hero__content {
   position: relative;
   z-index: 1;
+  width: 100%;
   padding-top: 14rem;
-  padding-bottom: 4rem;
-}
-
-.hero__content .overline {
-  color: var(--color-sage);
+  padding-bottom: var(--space-2xl);
 }
 
 .hero__title {
   font-family: var(--font-display);
-  font-size: var(--text-h1);
-  font-weight: var(--weight-regular);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-light);
   color: var(--color-white);
   letter-spacing: var(--tracking-tight);
   line-height: var(--leading-display);
-  margin-bottom: var(--space-md);
-  max-width: 72rem;
-  text-wrap: balance;
-}
-
-.hero__subtitle {
-  font-size: var(--text-body);
-  color: rgba(255, 255, 255, 0.72);
-  line-height: var(--leading-body);
   margin-bottom: var(--space-xl);
-  max-width: 52rem;
-}
-
-/* Eyebrow com traço de acento — discreto no mobile */
-.hero__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: 1.15rem;
-  opacity: 0.7;
-}
-
-.hero__eyebrow::before {
-  content: "";
-  width: 2rem;
-  height: 1px;
-  background: var(--color-sage);
+  max-width: 64rem;
+  text-wrap: balance;
 }
 
 /* DS3: palavra-chave com gradiente premium */
@@ -659,97 +730,107 @@ button {
   text-shadow: none;
 }
 
-/* Grupo de ações: CTA + link secundário (sempre lado a lado) */
-.hero__actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: var(--space-sm);
-}
-
-.hero__cta {
-  flex-shrink: 0;
-  border-color: transparent;
-}
-
-.hero__scroll-link {
+/* CTA: pílula de vidro com o texto e um círculo branco com a seta.
+   No hover a pílula fica branca e o círculo vira verde escuro. */
+.hero__link {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-xs);
-  font-size: 1.4rem;
+  gap: var(--space-sm);
+  padding: 0.4rem 0.4rem 0.4rem 1.8rem;
+  font-size: var(--text-sm);
   font-weight: var(--weight-medium);
+  letter-spacing: 0.02em;
   color: var(--color-white);
-  white-space: nowrap;
-  transition: color var(--transition-fast);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
 }
 
-.hero__scroll-link i {
-  font-size: 1.2rem;
+.hero__link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  color: var(--color-deep);
+  font-size: var(--text-sm);
+  transition: background var(--transition-base), color var(--transition-base);
+}
+
+.hero__link-icon i {
+  transform: rotate(-45deg);
   transition: transform var(--transition-base);
 }
 
-.hero__scroll-link:hover {
-  color: var(--color-sage);
+.hero__link:hover {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-deep);
 }
 
-.hero__scroll-link:hover i {
-  transform: translateY(3px);
+.hero__link:hover .hero__link-icon {
+  background: var(--color-deep);
+  color: var(--color-white);
 }
 
-/* Micro-prova de conversão */
-.hero__trust {
+.hero__link:hover .hero__link-icon i {
+  transform: rotate(0deg);
+}
+
+.hero__link:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 4px;
+}
+
+/* Rodapé da hero: linha fina, local à esquerda, assinatura à direita */
+.hero__footer {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-md);
+}
+
+.hero__footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--container-pad);
+  right: var(--container-pad);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.hero__footer-local,
+.hero__footer-sign {
+  font-size: var(--text-label);
+  font-weight: var(--weight-regular);
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.hero__footer-local {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  margin-top: var(--space-lg);
-  font-size: 1.3rem;
-  color: rgba(255, 255, 255, 0.7);
 }
 
-.hero__trust i {
-  color: var(--color-sage);
-  font-size: 1.5rem;
+.hero__footer-local i {
+  font-size: var(--text-label);
+  opacity: 0.8;
 }
 
-/* DS3: badge flutuante de prova social */
-.hero__float-badge {
-  position: absolute;
-  bottom: var(--space-2xl);
-  right: var(--container-pad);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  background: rgba(28, 34, 22, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-pill);
-  padding: var(--space-sm) var(--space-lg);
-  color: var(--color-stone);
-  font-size: 1.3rem;
-  font-weight: var(--weight-medium);
-  z-index: 2;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-}
-
-.hero__float-badge i {
-  color: var(--color-sage);
-  font-size: 1.4rem;
-}
-
-.hero__float-badge-pulse {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-sage);
-  box-shadow: 0 0 8px var(--color-sage);
-  animation: pulseGlow 1.5s infinite alternate;
-  flex-shrink: 0;
-}
-
-@keyframes pulseGlow {
-  0%   { transform: scale(0.8); opacity: 0.5; }
-  100% { transform: scale(1.3); opacity: 1; }
+.hero__footer-sign {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* Entrada escalonada */
@@ -758,1006 +839,1258 @@ button {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.hero__content > * {
+.hero__content > *,
+.hero__footer > * {
   opacity: 0;
   animation: heroReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.hero__eyebrow  { animation-delay: 0.05s; }
-.hero__title    { animation-delay: 0.15s; }
-.hero__subtitle { animation-delay: 0.30s; }
-.hero__actions  { animation-delay: 0.42s; }
-.hero__trust    { animation-delay: 0.54s; }
+.hero__title  { animation-delay: 0.10s; }
+.hero__link   { animation-delay: 0.25s; }
+.hero__footer > * { animation-delay: 0.40s; }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__content > * {
+  .hero__video,
+  .hero__content,
+  .hero__footer {
+    transform: none;
+  }
+
+  .hero__content > *,
+  .hero__footer > * {
     opacity: 1;
     animation: none;
   }
 }
 
 /* ===================================
-   NUMBERS
+   SERVIÇOS · a fazenda em camadas
+   A seção fica presa na tela; o scroll acende uma camada do mapa
+   por serviço (data-ativa vem do Js/servicos.js).
 =================================== */
-.numbers {
+.servicos {
+  --mapa-ease: cubic-bezier(0.22, 1, 0.36, 1);
   background: var(--color-white);
-  padding: var(--space-xl) 0;
-  border-top: 1px solid rgba(46, 50, 36, 0.08);
-  border-bottom: 1px solid rgba(46, 50, 36, 0.08);
 }
 
-.numbers__grid {
+.servicos__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 52svh minmax(0, 1fr);
 }
 
-.numbers__item {
-  text-align: center;
-  padding: var(--space-lg) var(--space-xl);
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  transition: background var(--transition-base), transform var(--transition-base),
-              box-shadow var(--transition-base), border-color var(--transition-base);
+.servicos__lado {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  row-gap: var(--space-lg);
+  min-height: 0;
+  padding: var(--space-lg) var(--container-pad);
 }
 
-.numbers__item:hover {
-  background: rgba(138, 148, 112, 0.05);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(30, 37, 24, 0.08);
-  border-color: rgba(138, 148, 112, 0.28);
-}
-
-/* DS3: ícone circular acima do número */
-.numbers__icon {
-  width: 3.6rem;
-  height: 3.6rem;
-  border-radius: 50%;
-  background: rgba(74, 82, 51, 0.08);
-  border: 1px solid rgba(74, 82, 51, 0.15);
+/* Cabeça: overline e contador em odômetro (01 → 06) */
+.servicos__cabeca {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-primary);
-  font-size: 1.3rem;
-  margin: 0 auto var(--space-sm);
-  transition: background var(--transition-base), border-color var(--transition-base),
-              transform var(--transition-fast), color var(--transition-base);
-}
-
-.numbers__item:hover .numbers__icon {
-  background: rgba(138, 148, 112, 0.15);
-  border-color: rgba(138, 148, 112, 0.45);
-  color: var(--color-sage);
-  transform: scale(1.18);
-}
-
-.numbers__value {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 2.8vw, 3rem);
-  font-weight: var(--weight-semibold);
-  color: var(--color-forest);
-  letter-spacing: var(--tracking-snug);
-  line-height: 1;
-  display: block;
-  margin-bottom: var(--space-2xs);
-  transition: color var(--transition-base);
-}
-
-.numbers__item:hover .numbers__value {
-  color: var(--color-primary);
-}
-
-.numbers__value span {
-  color: var(--color-mid);
-  font-weight: var(--weight-regular);
-}
-
-.numbers__label {
-  font-size: 1.15rem;
-  font-weight: var(--weight-medium);
-  color: var(--color-mist);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-overline);
-  line-height: var(--leading-ui);
-}
-
-/* ===================================
-   SERVICES
-=================================== */
-.services {
-  padding: var(--space-5xl) 0;
-  background: var(--color-stone);
-}
-
-/* Scrollable track */
-.services__track {
-  display: flex;
-  gap: var(--space-lg);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  padding-bottom: var(--space-md);
-}
-
-.services__track::-webkit-scrollbar {
-  display: none;
-}
-
-/* Nav bar: dots + arrows */
-.services__nav {
-  display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  margin-top: var(--space-xl);
+  gap: var(--space-md);
 }
 
-.services__dots {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
+.servicos__cabeca .overline {
+  color: var(--color-mid);
 }
 
-.services__dot {
-  width: 0.8rem;
-  height: 0.8rem;
-  border-radius: var(--radius-pill);
-  background: rgba(74, 82, 51, 0.2);
-  border: none;
+/* Título da seção fica só pra leitor de tela e SEO */
+.servicos__titulo {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
   padding: 0;
-  cursor: pointer;
-  transition: width var(--transition-base), background var(--transition-base);
-}
-
-.services__dot--active {
-  width: 2.4rem;
-  background: var(--color-sage);
-}
-
-.services__arrows {
-  display: flex;
-  gap: var(--space-sm);
-}
-
-/* DS3: setas com borda sage */
-.services__arrow {
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  border: 1px solid rgba(138, 148, 112, 0.3);
-  background: transparent;
-  color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-size: 1.2rem;
-  transition: background var(--transition-base), border-color var(--transition-base),
-              color var(--transition-base), transform var(--transition-fast),
-              opacity var(--transition-base);
-}
-
-.services__arrow:hover:not(:disabled) {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--color-white);
-  transform: scale(1.06);
-}
-
-.services__arrow:disabled {
-  opacity: 0.25;
-  cursor: not-allowed;
-}
-
-/* DS3: cards com borda sutil e radius maior */
-.service-card {
-  flex: 0 0 80%;
-  scroll-snap-align: start;
-  background: var(--color-white);
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(46, 50, 36, 0.09);
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(30, 37, 24, 0.05);
-  transition: transform var(--transition-base), box-shadow var(--transition-base),
-              border-color var(--transition-base);
-  display: flex;
-  flex-direction: column;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.service-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(138, 148, 112, 0.4);
-  box-shadow: 0 12px 30px rgba(30, 37, 24, 0.10);
-}
-
-.service-card__img-wrap {
-  height: 22rem;
-  overflow: hidden;
-  flex-shrink: 0;
-  position: relative;
-}
-
-.service-card__img-wrap::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 60%;
-  background: linear-gradient(to top, rgba(30, 37, 24, 0.72) 0%, transparent 100%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.service-card__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform var(--transition-slow);
-}
-
-.service-card:hover .service-card__img {
-  transform: scale(1.05);
-}
-
-.service-card__body {
-  padding: var(--space-lg) var(--space-lg) var(--space-xl);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  flex: 1;
-}
-
-/* DS3: categoria como badge flutuante sobre a imagem */
-.service-card__category {
-  position: absolute;
-  bottom: var(--space-md);
-  left: var(--space-md);
-  z-index: 2;
-  font-family: var(--font-body);
-  font-size: 1.05rem;
-  font-weight: var(--weight-semibold);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-overline);
-  color: var(--color-white);
-  background: rgba(138, 148, 112, 0.22);
-  border: 1px solid rgba(138, 148, 112, 0.45);
-  border-radius: var(--radius-pill);
-  padding: 4px 12px;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+.servicos__contador {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 0.4em;
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-overline);
+  line-height: 1.2;
+  color: var(--color-deep);
 }
 
-.service-card__title {
+.servicos__contador-janela {
+  display: inline-block;
+  height: 1.2em;
+  overflow: hidden;
+}
+
+.servicos__contador-trilho {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.8s var(--mapa-ease);
+}
+
+.servicos[data-ativa="2"] .servicos__contador-trilho { transform: translateY(-1.2em); }
+.servicos[data-ativa="3"] .servicos__contador-trilho { transform: translateY(-2.4em); }
+.servicos[data-ativa="4"] .servicos__contador-trilho { transform: translateY(-3.6em); }
+.servicos[data-ativa="5"] .servicos__contador-trilho { transform: translateY(-4.8em); }
+.servicos[data-ativa="6"] .servicos__contador-trilho { transform: translateY(-6em); }
+
+.servicos__contador-total {
+  color: rgba(46, 50, 36, 0.35);
+}
+
+/* Palco: os 6 serviços sobrepostos; só o ativo (e o que está saindo) aparece */
+.servicos__palco {
+  position: relative;
+  min-height: 0;
+  display: grid;
+}
+
+.servicos__item {
+  grid-area: 1 / 1;
+  align-self: center;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.servicos__item.is-ativo,
+.servicos__item.is-saindo {
+  visibility: visible;
+}
+
+.servicos__item.is-ativo {
+  pointer-events: auto;
+}
+
+.servicos__item-titulo {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 2vw, 2rem);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-light);
   color: var(--color-forest);
+  letter-spacing: var(--tracking-tight);
   line-height: var(--leading-display);
 }
 
-.service-card__desc {
-  font-size: 1.35rem;
-  color: var(--color-mist);
-  line-height: var(--leading-body);
-  flex: 1;
+/* Troca editorial: cada linha do título sobe por trás de uma máscara */
+.servicos__linha {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
 }
 
-/* DS3: link com borda separadora e ícone à direita */
-.service-card__link {
+.servicos__linha > span {
+  display: block;
+  transform: translateY(110%);
+}
+
+.servicos__item.is-ativo .servicos__linha > span {
+  transform: translateY(0);
+  transition: transform 0.9s var(--mapa-ease) calc(0.25s + var(--i, 0) * 0.08s);
+}
+
+.servicos__item.is-saindo .servicos__linha > span {
+  transform: translateY(-110%);
+  transition: transform 0.5s cubic-bezier(0.6, 0, 0.8, 0.2) calc(var(--i, 0) * 0.04s);
+}
+
+.servicos__item-desc,
+.servicos__cta {
+  opacity: 0;
+  transform: translateY(0.8rem);
+}
+
+.servicos__item.is-ativo .servicos__item-desc,
+.servicos__item.is-ativo .servicos__cta {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.7s var(--mapa-ease) 0.5s, transform 0.9s var(--mapa-ease) 0.5s;
+}
+
+.servicos__item.is-ativo .servicos__cta {
+  transition-delay: 0.6s;
+}
+
+.servicos__item.is-saindo .servicos__item-desc,
+.servicos__item.is-saindo .servicos__cta {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.servicos__item-desc {
+  font-size: var(--text-body);
+  color: var(--color-mist);
+  line-height: var(--leading-body);
+  max-width: 38rem;
+  margin-top: var(--space-md);
+}
+
+/* Link discreto: texto, seta e um traço que se completa no hover */
+.servicos__cta {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  font-size: 1.3rem;
-  font-weight: var(--weight-semibold);
-  color: var(--color-sage);
-  margin-top: var(--space-sm);
-  padding-top: var(--space-sm);
-  border-top: 1px solid rgba(46, 50, 36, 0.07);
-  width: 100%;
-  transition: color var(--transition-fast), gap var(--transition-fast);
+  margin-top: var(--space-lg);
+  padding-bottom: var(--space-2xs);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.02em;
+  color: var(--color-deep);
+  border-bottom: 1px solid rgba(46, 50, 36, 0.18);
 }
 
-.service-card__link:hover {
-  color: var(--color-primary);
+.servicos__cta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--color-deep);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s var(--mapa-ease);
+}
+
+.servicos__cta-icon {
+  display: inline-flex;
+  font-size: var(--text-label);
+}
+
+.servicos__cta-icon i {
+  transform: rotate(-45deg);
+  transition: transform var(--transition-base);
+}
+
+.servicos__cta:hover::after {
+  transform: scaleX(1);
+}
+
+.servicos__cta:hover .servicos__cta-icon i {
+  transform: rotate(0deg);
+}
+
+.servicos__cta:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 4px;
+}
+
+/* Marcadores: lista dos 6 serviços; a linha embaixo de cada um mostra o progresso */
+.servicos__marcadores {
+  display: flex;
+  flex-direction: column;
+}
+
+.servicos__marcador {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: 1.1rem 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.servicos__marcador-num,
+.servicos__marcador-nome {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: rgba(46, 50, 36, 0.36);
+  transition: color 0.5s var(--mapa-ease), transform 0.6s var(--mapa-ease);
+}
+
+.servicos__marcador-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.servicos__marcador-linha {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: rgba(46, 50, 36, 0.1);
+  overflow: hidden;
+}
+
+.servicos__marcador-barra {
+  position: absolute;
+  inset: 0;
+  background: var(--color-mid);
+  transform: scaleX(var(--marcador, 0));
+  transform-origin: left;
+}
+
+.servicos__marcador:hover .servicos__marcador-nome,
+.servicos__marcador:hover .servicos__marcador-num {
+  color: rgba(46, 50, 36, 0.6);
+}
+
+.servicos__marcador.is-ativo .servicos__marcador-num,
+.servicos__marcador.is-ativo .servicos__marcador-nome {
+  color: var(--color-deep);
+}
+
+.servicos__marcador.is-ativo .servicos__marcador-num {
+  color: var(--color-mid);
+}
+
+.servicos__marcador.is-ativo .servicos__marcador-nome {
+  font-weight: var(--weight-medium);
+  transform: translateX(0.6rem);
+}
+
+/* Etapas já vistas: texto em tom médio e a linha discreta (só a da vez fica forte) */
+.servicos__marcador.is-feito .servicos__marcador-num,
+.servicos__marcador.is-feito .servicos__marcador-nome {
+  color: rgba(46, 50, 36, 0.58);
+}
+
+.servicos__marcador.is-feito .servicos__marcador-barra {
+  background: rgba(93, 102, 64, 0.32);
+}
+
+.servicos__marcador:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 2px;
+}
+
+/* Botão que liga e desliga o zoom da maquete */
+.servicos__zoom {
+  position: absolute;
+  left: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: 0.8rem 1.4rem;
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-deep);
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(46, 50, 36, 0.22);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+.servicos__zoom:hover {
+  background: var(--color-deep);
+  color: var(--color-white);
+}
+
+.servicos__zoom:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 2px;
+}
+
+/* Dica de giro da maquete */
+.servicos__dica {
+  position: absolute;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: rgba(250, 248, 244, 0.6);
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.servicos__mapa.tem-3d .servicos__dica {
+  display: inline-flex;
+}
+
+.servicos__dica.is-oculta {
+  opacity: 0;
+}
+
+.servicos__mapa.tem-3d canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.servicos__mapa.tem-3d canvas:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .servicos__linha > span,
+  .servicos__item.is-ativo .servicos__linha > span,
+  .servicos__item.is-saindo .servicos__linha > span {
+    transform: none;
+    transition: none;
+  }
+
+  .servicos__item.is-saindo {
+    visibility: hidden;
+  }
+}
+
+/* Canvas da maquete 3D (o SVG fica de reserva) */
+.servicos__3d {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.2s var(--mapa-ease);
+}
+
+.servicos__3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.servicos__mapa.tem-3d .servicos__3d {
+  opacity: 1;
+}
+
+/* Tilt-shift: desfoca a faixa de cima e a de baixo, como foto de maquete */
+.servicos__tilt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(2.4px);
+  backdrop-filter: blur(2.4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 30%, transparent 66%, #000 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 30%, transparent 66%, #000 100%);
+}
+
+.servicos__mapa.tem-3d .mapa {
+  display: none;
+}
+
+/* Etiquetas ancoradas na maquete (o JS posiciona cada uma no ponto 3D) */
+.servicos__etiquetas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.servicos__etiqueta {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+
+.servicos__etiqueta > * {
+  opacity: 0;
+  transition: opacity 0.5s var(--mapa-ease), transform 0.7s var(--mapa-ease);
+}
+
+.servicos__etiqueta.is-visivel > * {
+  opacity: 1;
+  transition-delay: calc(var(--atraso, 0.35s) + var(--ordem, 0) * 0.14s);
+}
+
+/* Pino: rótulo, linha guia e ponto no chão */
+.servicos__etiqueta--pino {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% -100%;
+}
+
+.servicos__etiqueta-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 1.3rem 0.6rem 1rem;
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-deep);
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(46, 50, 36, 0.12);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0.2rem 0.4rem rgba(30, 37, 24, 0.06), 0 0.8rem 2rem rgba(30, 37, 24, 0.1);
+  transform: translateY(0.6rem);
+}
+
+/* Marca verde antes do nome: liga a etiqueta à cor da Gaia */
+.servicos__etiqueta-rotulo::before {
+  content: "";
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--color-mid);
+}
+
+.servicos__etiqueta.is-visivel .servicos__etiqueta-rotulo {
+  transform: translateY(0);
+}
+
+.servicos__etiqueta-linha {
+  width: 1px;
+  height: 4.2rem;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55));
+  box-shadow: 0 0 0.3rem rgba(30, 37, 24, 0.35);
+  transform: scaleY(0);
+  transform-origin: bottom;
+}
+
+.servicos__etiqueta.is-visivel .servicos__etiqueta-linha {
+  transform: scaleY(1);
+}
+
+.servicos__etiqueta-ponto {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+  margin-bottom: -0.5rem;
+  border-radius: 50%;
+  background: var(--color-white);
+  border: 0.3rem solid var(--color-mid);
+  box-shadow: 0 0.2rem 0.6rem rgba(30, 37, 24, 0.35);
+}
+
+/* Anel que pulsa devagar no ponto do chão (só transform e opacity) */
+.servicos__etiqueta-ponto::after {
+  content: "";
+  position: absolute;
+  inset: -0.7rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  opacity: 0;
+}
+
+.servicos__etiqueta.is-visivel .servicos__etiqueta-ponto::after {
+  animation: etiqueta-pulso 2.8s var(--mapa-ease) infinite;
+  animation-delay: calc(1s + var(--ordem, 0) * 0.3s);
+}
+
+@keyframes etiqueta-pulso {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  70%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .servicos__etiqueta.is-visivel .servicos__etiqueta-ponto::after {
+    animation: none;
+  }
+}
+
+/* Licença: pílula com check dourado, presa no alto da parede de luz */
+.servicos__etiqueta--licenca {
+  display: flex;
+  align-items: center;
   gap: var(--space-sm);
+  padding: 0.6rem 1.8rem 0.6rem 0.6rem;
+  translate: -50% -130%;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(217, 181, 106, 0.38);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0.2rem 0.4rem rgba(30, 37, 24, 0.06), 0 1rem 2.6rem rgba(30, 37, 24, 0.12);
+  opacity: 0;
+  transition: opacity 0.6s var(--mapa-ease);
 }
 
-.service-card__link i {
-  font-size: 1.1rem;
-  margin-left: auto;
-  transition: transform var(--transition-fast);
+.servicos__etiqueta--licenca.is-visivel {
+  opacity: 1;
+  transition-delay: 0.7s;
 }
 
-.service-card:hover .service-card__link i {
-  transform: translateX(3px);
+.servicos__etiqueta--licenca > * {
+  opacity: 1;
+}
+
+.servicos__etiqueta-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  font-size: var(--text-label);
+  color: var(--color-white);
+  background: linear-gradient(135deg, #d9b56a, #b8914a);
+}
+
+.servicos__etiqueta-texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.servicos__etiqueta-titulo {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-deep);
+  line-height: var(--leading-ui);
+  white-space: nowrap;
+}
+
+.servicos__etiqueta-sub {
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: #8a6c32;
+  line-height: var(--leading-ui);
+}
+
+/* Mapa */
+.servicos__mapa {
+  position: relative;
+  background: var(--color-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  overflow: hidden;
+}
+
+.mapa {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  font-family: var(--font-body);
+}
+
+.mapa text {
+  fill: rgba(250, 248, 244, 0.72);
+}
+
+.mapa__mundo {
+  transform-origin: 400px 380px;
+  transition: transform 1.4s var(--mapa-ease);
+}
+
+.mapa__grade line {
+  stroke: rgba(250, 248, 244, 0.05);
+  stroke-width: 1;
+}
+
+.mapa__curvas path {
+  fill: none;
+  stroke: rgba(138, 148, 112, 0.22);
+  stroke-width: 1;
+}
+
+.mapa__norte path {
+  fill: rgba(250, 248, 244, 0.6);
+}
+
+.mapa__escala line {
+  stroke: rgba(250, 248, 244, 0.5);
+  stroke-width: 1;
+}
+
+.mapa__coord {
+  letter-spacing: 0.08em;
+}
+
+/* Camadas: escondidas até a vez delas */
+.camada {
+  opacity: 0;
+  transition: opacity 0.9s var(--mapa-ease);
+}
+
+.servicos[data-ativa="1"] .camada--1,
+.servicos[data-ativa="2"] :is(.camada--1, .camada--2),
+.servicos[data-ativa="3"] :is(.camada--1, .camada--2, .camada--3),
+.servicos[data-ativa="4"] :is(.camada--1, .camada--2, .camada--3, .camada--4),
+.servicos[data-ativa="5"] :is(.camada--1, .camada--2, .camada--3, .camada--4, .camada--5),
+.servicos[data-ativa="6"] .camada {
+  opacity: 1;
+}
+
+/* 1. Limite do imóvel: o traço se desenha */
+.mapa__limite {
+  fill: rgba(250, 248, 244, 0.03);
+  stroke: var(--color-stone);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.8s var(--mapa-ease);
+}
+
+.servicos:not([data-ativa="0"]) .mapa__limite {
+  stroke-dashoffset: 0;
+}
+
+.mapa__vertices circle {
+  fill: var(--color-deep);
+  stroke: var(--color-stone);
+  stroke-width: 1.5;
+}
+
+.mapa__etiqueta--area text {
+  fill: var(--color-stone);
+  letter-spacing: 0.04em;
+}
+
+/* 2. Vegetação */
+.mapa__cerrado {
+  fill: url(#mapaHachura);
+  stroke: rgba(138, 148, 112, 0.6);
+  stroke-width: 1;
+}
+
+.mapa__mata {
+  fill: none;
+  stroke: rgba(138, 148, 112, 0.35);
+  stroke-width: 64;
+  stroke-linecap: round;
+}
+
+/* 3. Água: o rio se desenha, a APP aparece em volta */
+.mapa__app {
+  fill: none;
+  stroke: rgba(159, 180, 191, 0.14);
+  stroke-width: 40;
+  stroke-linecap: round;
+}
+
+.mapa__rio {
+  fill: none;
+  stroke: #9FB4BF;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 1.6s var(--mapa-ease);
+}
+
+.mapa__rio--fino {
+  stroke-width: 1.8;
+  transition-delay: 0.5s;
+}
+
+.servicos:is([data-ativa="3"], [data-ativa="4"], [data-ativa="5"], [data-ativa="6"]) .mapa__rio {
+  stroke-dashoffset: 0;
+}
+
+.mapa__acude {
+  fill: rgba(159, 180, 191, 0.35);
+  stroke: #9FB4BF;
+  stroke-width: 1.2;
+}
+
+/* 4. Talhão */
+.mapa__talhao {
+  fill: url(#mapaMudas);
+  stroke: #C9CFB4;
+  stroke-width: 1.2;
+  stroke-dasharray: 6 5;
+}
+
+/* 5. Selo: entra com um leve "carimbo" */
+.mapa__selo {
+  transform: scale(1.35) rotate(-14deg);
+  transition: transform 0.9s var(--mapa-ease);
+}
+
+.servicos:is([data-ativa="5"], [data-ativa="6"]) .mapa__selo {
+  transform: scale(1) rotate(-8deg);
+}
+
+.mapa__selo-anel {
+  fill: rgba(46, 50, 36, 0.55);
+  stroke: var(--color-earth);
+  stroke-width: 1.5;
+}
+
+.mapa__selo-anel--dentro {
+  fill: none;
+  stroke-dasharray: 3 4;
+}
+
+.mapa__selo text {
+  fill: var(--color-earth);
+}
+
+.mapa__selo-check {
+  fill: none;
+  stroke: var(--color-earth);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 6. Visão geral: o mapa recua e o quadro de situação aparece */
+.servicos[data-ativa="6"] .mapa__mundo {
+  transform: scale(0.94);
+}
+
+.mapa__quadro rect {
+  fill: rgba(250, 248, 244, 0.06);
+  stroke: rgba(250, 248, 244, 0.25);
+}
+
+.mapa__quadro-rotulo {
+  letter-spacing: 0.14em;
+}
+
+.mapa__quadro-valor {
+  fill: var(--color-stone) !important;
+}
+
+/* Com a maquete 3D: estúdio claro, como maquete fotografada na mesa */
+/* .vai-3d: o navegador tem WebGL e a maquete está carregando. O mapa antigo
+   (SVG) fica escondido e só volta se o 3D falhar (o JS tira a classe). */
+.servicos__mapa.vai-3d,
+.servicos__mapa.tem-3d {
+  background: var(--color-white);
+}
+
+.servicos__mapa.vai-3d .mapa {
+  display: none;
+}
+
+.servicos__mapa.tem-3d .servicos__dica {
+  color: rgba(46, 50, 36, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .camada,
+  .mapa__limite,
+  .mapa__rio,
+  .mapa__selo,
+  .mapa__mundo,
+  .servicos__item {
+    transition: none;
+  }
 }
 
 /* ===================================
    ABOUT
 =================================== */
 .about {
-  background: #12160F;
-  padding: var(--space-5xl) 0;
   position: relative;
+  isolation: isolate;
   overflow: hidden;
+  background: var(--color-white);
+  padding: var(--space-5xl) 0;
 }
 
-/* DS3: blobs de brilho animados */
-.about__bg-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.about__bg-glow::before,
-.about__bg-glow::after {
-  content: "";
-  position: absolute;
-  width: 60vmax;
-  height: 60vmax;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.12;
-  animation: aboutMoveGlow 25s infinite alternate ease-in-out;
-}
-
-.about__bg-glow::before {
-  background: radial-gradient(circle, var(--color-primary) 0%, transparent 70%);
-  top: -15%;
-  right: -10%;
-}
-
-.about__bg-glow::after {
-  background: radial-gradient(circle, var(--color-sage) 0%, transparent 70%);
-  bottom: -15%;
-  left: -10%;
-  animation-duration: 30s;
-  animation-delay: -5s;
-}
-
-@keyframes aboutMoveGlow {
-  0%   { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(4vw, -4vh) scale(1.1); }
-}
-
-/* DS3: grid overlay decorativo */
-.about__bg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
-  background-size: 50px 50px;
-  pointer-events: none;
-  z-index: 0;
-  mask-image: radial-gradient(ellipse at 50% 50%, black 40%, transparent 85%);
-  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, black 40%, transparent 85%);
-}
-
-/* Floating leaves layer */
-.about__leaves {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
+.about__grade {
+  position: relative;
   z-index: 1;
 }
 
-.about__leaf {
+/* Marca da Gaia afundada no fundo. A logo (PNG com transparência) vira
+   máscara: uma camada escura em formato de logo e, por cima, uma camada clara
+   deslocada e recortada pela própria logo. Sobra só uma sombra fina no canto
+   superior esquerdo de dentro das letras, como um relevo baixo. Embaixo, um
+   fade faz a marca "entrar" na página. Só tinta e máscara, sem filter. */
+.about__marca {
   position: absolute;
-  color: var(--color-sage);
-  animation: leafFloat linear infinite;
+  z-index: 0;
+  right: -5%;
+  top: calc(100% - 25rem);
+  width: min(92rem, 70vw);
+  aspect-ratio: 707 / 353;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
 }
 
-.about__leaf--1 { font-size: 2.2rem; left:  4%; bottom: -6rem; animation-duration: 18s; animation-delay:   0s; }
-.about__leaf--2 { font-size: 1.5rem; left: 13%; bottom: -6rem; animation-duration: 24s; animation-delay:  -6s; }
-.about__leaf--3 { font-size: 3.0rem; left: 27%; bottom: -6rem; animation-duration: 15s; animation-delay: -10s; }
-.about__leaf--4 { font-size: 1.8rem; left: 42%; bottom: -6rem; animation-duration: 21s; animation-delay:  -3s; }
-.about__leaf--5 { font-size: 2.6rem; left: 57%; bottom: -6rem; animation-duration: 26s; animation-delay:  -8s; }
-.about__leaf--6 { font-size: 1.4rem; left: 70%; bottom: -6rem; animation-duration: 20s; animation-delay: -14s; }
-.about__leaf--7 { font-size: 2.8rem; left: 83%; bottom: -6rem; animation-duration: 17s; animation-delay:  -4s; }
-.about__leaf--8 { font-size: 1.6rem; left: 93%; bottom: -6rem; animation-duration: 22s; animation-delay: -11s; }
-
-@keyframes leafFloat {
-  0%   { transform: translateY(0)      rotate(0deg)   translateX(0);    opacity: 0; }
-  8%   { opacity: 0.14; }
-  50%  { transform: translateY(-50vh)  rotate(200deg) translateX(3rem); opacity: 0.12; }
-  92%  { opacity: 0.10; }
-  100% { transform: translateY(-115vh) rotate(380deg) translateX(-2rem); opacity: 0; }
+.about__marca::before,
+.about__marca::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+          mask-size: 100% 100%;
 }
 
-/* Layout — coluna única por padrão, duas colunas só no desktop */
-.about__container {
+/* Camada de baixo: a logo inteira, mais escura (a sombra interna) */
+.about__marca::before {
+  background: rgba(30, 37, 24, 0.17);
+  -webkit-mask-image: url("../Imagens/Sobre/gaia-marca.webp");
+          mask-image: url("../Imagens/Sobre/gaia-marca.webp");
+}
+
+/* Camada de cima: a mesma logo deslocada para baixo e à direita, recortada
+   pela logo original (intersecção). Cobre tudo menos a borda de cima e a da
+   esquerda, que ficam escuras. */
+.about__marca::after {
+  background: linear-gradient(160deg, rgba(30, 37, 24, 0.035) 0%, rgba(30, 37, 24, 0.012) 100%), #F7F6F3;
+  -webkit-mask-image:
+    url("../Imagens/Sobre/gaia-marca.webp"),
+    url("../Imagens/Sobre/gaia-marca.webp");
+          mask-image:
+    url("../Imagens/Sobre/gaia-marca.webp"),
+    url("../Imagens/Sobre/gaia-marca.webp");
+  -webkit-mask-size: 100% 100%, 100% 100%;
+          mask-size: 100% 100%, 100% 100%;
+  -webkit-mask-position: 0.2rem 0.25rem, 0 0;
+          mask-position: 0.2rem 0.25rem, 0 0;
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+}
+
+/* 8ª versão (02/12/2026): duas colunas curtas e sem foto. Texto e botão à
+   esquerda, as 4 situações à direita. Tipografia igual à de Serviços; botão
+   no molde do CTA da hero. */
+.about__grade {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3xl);
-  position: relative;
-  z-index: 2;
+  gap: var(--space-2xl);
 }
 
-/* Content side */
-.about__content .overline {
-  color: var(--color-sage);
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.about__content .overline::before {
-  content: "";
-  width: 2.8rem;
-  height: 2px;
-  background: var(--color-sage);
-  flex-shrink: 0;
-}
-
-.about__content h2 {
-  font-family: var(--font-display);
-  font-size: var(--text-h2);
-  font-weight: var(--weight-semibold);
-  color: var(--color-stone);
-  letter-spacing: var(--tracking-snug);
-  line-height: var(--leading-display);
-  margin-bottom: var(--space-lg);
-}
-
-.about__content p:not(.overline) {
-  font-size: var(--text-body);
-  color: #A3AB95;
-  line-height: var(--leading-body);
-  max-width: 60rem;
-}
-
-.about__content p:not(.overline) + p:not(.overline) {
-  margin-top: var(--space-md);
-}
-
-/* Pillar badges — DS3 style */
-.about__pillars {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  margin-top: var(--space-xl);
-}
-
-.about__pillar {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  font-size: 1.2rem;
-  font-weight: var(--weight-medium);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  background: rgba(138, 148, 112, 0.1);
-  border: 1px solid rgba(138, 148, 112, 0.2);
-  color: var(--color-sage);
-  font-family: var(--font-body);
-  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
-  cursor: default;
-}
-
-.about__pillar i {
-  font-size: 1.3rem;
-}
-
-.about__pillar:hover {
-  background: rgba(138, 148, 112, 0.2);
-  border-color: rgba(138, 148, 112, 0.4);
-  color: var(--color-stone);
-}
-
-/* Tagline — DS3 card style com glassmorphism */
-.about__tagline {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 2.8rem);
-  color: var(--color-stone);
-  margin-top: var(--space-xl);
-  padding: var(--space-lg) var(--space-xl);
-  background: rgba(28, 34, 22, 0.6);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-left: 3px solid var(--color-sage);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
-  line-height: var(--leading-display);
-  font-weight: 700;
-  letter-spacing: var(--tracking-tight);
-}
-
-/* Visual side */
-.about__visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.about__img-frame {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38rem;
-  height: 38rem;
-  flex-shrink: 0;
-}
-
-.about__img-frame::before {
-  content: '';
-  position: absolute;
-  inset: -2rem;
-  background: radial-gradient(circle, rgba(93, 102, 64, 0.45) 0%, transparent 65%);
-  filter: blur(24px);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.about__img-frame::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 40% 60% 55% 45% / 45% 55% 45% 55%;
-  background: linear-gradient(
-    160deg,
-    rgba(30, 37, 24, 0.25) 0%,
-    rgba(93, 102, 64, 0.12) 50%,
-    rgba(30, 37, 24, 0.40) 100%
-  );
-  z-index: 2;
-  pointer-events: none;
-}
-
-/* Spinning dashed ring */
-.about__img-ring {
-  position: absolute;
-  inset: -1.6rem;
-  border-radius: 50%;
-  border: 1px dashed rgba(138, 148, 112, 0.35);
-  animation: ringRotate 40s linear infinite;
-  z-index: 3;
-}
-
-.about__img-ring::before {
-  content: '';
-  position: absolute;
-  width: 0.7rem;
-  height: 0.7rem;
-  background: var(--color-sage);
-  border-radius: 50%;
-  top: -0.35rem;
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0.7;
-  box-shadow: 0 0 6px rgba(138, 148, 112, 0.8);
-}
-
-.about__img-ring::after {
-  content: '';
-  position: absolute;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--color-earth);
-  border-radius: 50%;
-  bottom: -0.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0.5;
-}
-
-@keyframes ringRotate {
-  to { transform: rotate(360deg); }
-}
-
-.about__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 40% 60% 55% 45% / 45% 55% 45% 55%;
+/* Explicação da Gaia em letra grande. Com JS, as palavras começam apagadas e
+   acendem conforme a seção entra na tela (só cor, sem filter). */
+.about__topo {
   position: relative;
   z-index: 1;
-  box-shadow:
-    0 0 0 1px rgba(138, 148, 112, 0.15),
-    0 24px 64px rgba(0, 0, 0, 0.55),
-    inset 0 0 40px rgba(30, 37, 24, 0.3);
-}
-
-/* DS3: card flutuante de estatística */
-.about__stat-card {
-  position: absolute;
-  bottom: -2rem;
-  left: -3rem;
-  background: rgba(28, 34, 22, 0.75);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-lg);
-  padding: var(--space-md) var(--space-lg);
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
-  z-index: 4;
-  min-width: 22rem;
-}
-
-.about__stat-icon {
-  background: rgba(138, 148, 112, 0.15);
-  width: 4rem;
-  height: 4rem;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-sage);
-  font-size: 1.6rem;
-  border: 1px solid rgba(138, 148, 112, 0.25);
-  flex-shrink: 0;
-}
-
-.about__stat-label {
-  font-size: 1.1rem;
-  color: #A3AB95;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  display: block;
-}
-
-.about__stat-val {
-  font-family: var(--font-display);
-  font-size: 1.8rem;
-  color: var(--color-stone);
-  font-weight: 700;
-}
-
-/* ===================================
-   PROCESS
-=================================== */
-.process {
-  padding: var(--space-5xl) 0;
-  background: var(--color-stone);
-  position: relative;
-  overflow: hidden;
-}
-
-.process .section-header {
-  position: relative;
-  z-index: 1;
-  text-align: center;
   margin-bottom: var(--space-3xl);
 }
 
-/* Centered overline line — adapts to centered header */
-.process .section-header .overline::before {
-  display: none;
+.about__topo .overline {
+  color: var(--color-mid);
 }
 
-.process .section-header .overline {
-  justify-content: center;
+.about__manifesto {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-light);
+  color: var(--color-forest);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-display);
+  max-width: 32ch;
+  text-wrap: balance;
 }
 
-/* Centered subtitle modifier */
-.section-header__sub--center {
-  margin-inline: auto;
-  text-align: center;
+.about__palavra {
+  color: rgba(30, 37, 24, 0.24);
+  transition: color 0.5s ease;
 }
 
-.process__grid {
+.about__palavra.is-acesa {
+  color: inherit;
+}
+
+/* Foto real de campo, grande e de cantos arredondados */
+.about__foto {
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: 2rem;
+  overflow: hidden;
+  background: var(--color-sand);
+}
+
+.about__foto-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Três fatos sobre a Gaia, faixa compacta em linha fina. No celular cada fato
+   é uma linha (rótulo à esquerda, valor à direita); do tablet para cima viram
+   três colunas lado a lado. */
+.about__fatos {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2xl);
-  margin-top: var(--space-xl);
-  align-items: start;
-  max-width: var(--container-max);
-  margin-left: auto;
-  margin-right: auto;
-  position: relative;
-  z-index: 1;
+  margin-top: var(--space-2xl);
+  border-top: 1px solid rgba(46, 50, 36, 0.14);
+}
+
+.about__fato {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  column-gap: var(--space-md);
+  align-items: baseline;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid rgba(46, 50, 36, 0.14);
+}
+
+.about__fato-rotulo {
+  font-size: var(--text-sm);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-mid);
+}
+
+.about__fato-valor {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--color-forest);
+  line-height: var(--leading-body);
 }
 
 @media (min-width: 768px) {
-  .process__grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-2xl);
-  }
-}
-
-@media (min-width: 1024px) {
-  .process__grid {
+  .about__fatos {
     grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-3xl);
+    column-gap: var(--space-2xl);
+    border-top: 0;
+  }
+
+  .about__fato {
+    display: block;
+    padding: var(--space-md) 0 0;
+    border-bottom: 0;
+    border-top: 1px solid rgba(46, 50, 36, 0.14);
+  }
+
+  .about__fato-valor {
+    margin-top: var(--space-xs);
   }
 }
 
-/* Card — no background, no borders, no shadows */
-.process-card {
-  background: transparent;
-  border-radius: 0;
-  border: none;
-  padding: var(--space-xl) var(--space-md);
-  box-shadow: none;
-  transition: transform var(--transition-base);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  position: relative;
+@media (prefers-reduced-motion: reduce) {
+  .about__palavra,
+  .about__foto-img {
+    transition: none;
+  }
 }
 
-.process-card:hover {
-  transform: translateY(-4px);
+.about__conteudo .overline {
+  color: var(--color-mid);
 }
 
-/* Vector wrapper — larger, more breathing room */
-.process-card__vector-wrapper {
-  width: 100%;
-  max-width: 220px;
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: var(--space-xl);
-  position: relative;
-  transition: transform var(--transition-base);
-}
-
-.process-card:hover .process-card__vector-wrapper {
-  transform: scale(1.03);
-}
-
-.process-card__title {
+.about__titulo {
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 2.2vw, 2.1rem);
-  font-weight: var(--weight-semibold);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-light);
   color: var(--color-forest);
-  margin-bottom: var(--space-sm);
+  letter-spacing: var(--tracking-tight);
   line-height: var(--leading-display);
+  max-width: 20ch;
+  text-wrap: balance;
 }
 
-.process-card__desc {
-  font-family: var(--font-body);
-  font-size: clamp(1.4rem, 1.5vw, 1.5rem);
+.about__desc {
+  font-size: var(--text-body);
   color: var(--color-mist);
   line-height: var(--leading-body);
-  max-width: 30rem;
-  margin: 0;
+  max-width: 46rem;
+  margin-top: var(--espaco-titulo-subtitulo, 1.6rem);
 }
 
-/* ===================================
-   SVG Vector & Micro-animations
-   =================================== */
-
-.process-card__vector {
-  overflow: visible;
-  width: 100%;
-  height: 100%;
-  transition: filter var(--transition-base);
+/* A primeira frase diz o que a Gaia é: mesmo tamanho, cor mais forte */
+.about__desc--abre {
+  color: var(--color-forest);
 }
 
-/* Subtle glow on vector hover */
-.process-card:hover .process-card__vector {
-  filter: drop-shadow(0 2px 8px rgba(138, 148, 112, 0.12));
+.about__desc + .about__desc {
+  margin-top: var(--space-sm);
 }
 
-/* ---- Card 1: Diagnóstico — Scan & Pulse ---- */
-
-.process-card:hover .svg-scan-line {
-  animation: scanSweep 2s infinite linear;
+.about__lista-rotulo {
+  color: var(--color-mid);
+  margin-bottom: var(--space-md);
 }
 
-.process-card:hover .svg-accent-circle {
-  animation: pulseScale 2s infinite ease-in-out;
+/* Botão no molde do CTA da hero (pílula com círculo e seta), versão para
+   fundo claro: contorno verde escuro, círculo verde escuro com seta branca.
+   No hover a pílula enche de verde e o círculo vira branco. */
+.about__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+  padding: 0.4rem 0.4rem 0.4rem 1.8rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.02em;
+  color: var(--color-deep);
+  background: transparent;
+  border: 1px solid rgba(46, 50, 36, 0.22);
+  border-radius: var(--radius-pill);
+  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
 }
 
-.svg-search-lens,
-.svg-search-handle {
-  transition: opacity var(--transition-base), transform var(--transition-base);
+.about__cta-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-deep);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  transition: background var(--transition-base), color var(--transition-base);
 }
 
-.process-card:hover .svg-search-lens {
-  transform: scale(1.1);
-  transform-origin: 70px 50px;
-}
-
-.svg-doc-inner {
-  transition: stroke var(--transition-base), filter var(--transition-base);
-}
-
-.process-card:hover .svg-doc-inner {
-  stroke: rgba(138, 148, 112, 0.25);
-}
-
-@keyframes scanSweep {
-  0% {
-    transform: translateY(0);
-    opacity: 0;
-  }
-  10% {
-    opacity: 0.6;
-  }
-  90% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: translateY(100px);
-    opacity: 0;
-  }
-}
-
-@keyframes pulseScale {
-  0%, 100% {
-    transform: scale(1);
-    transform-origin: 72px 52px;
-    fill: rgba(138, 148, 112, 0.08);
-  }
-  50% {
-    transform: scale(1.12);
-    transform-origin: 72px 52px;
-    fill: rgba(138, 148, 112, 0.15);
-  }
-}
-
-/* ---- Card 2: Execução — Rotate & Glow ---- */
-
-.process-card:hover .svg-ring--mid {
-  animation: rotateClockwise 15s infinite linear;
-}
-
-.process-card:hover .svg-ring--outer {
-  animation: rotateCounterClockwise 20s infinite linear;
-}
-
-.svg-compass {
+.about__cta-icone i {
+  transform: rotate(-45deg);
   transition: transform var(--transition-base);
 }
 
-.process-card:hover .svg-compass {
-  transform: scale(1.06);
-  transform-origin: 100px 80px;
+.about__cta:hover {
+  background: var(--color-deep);
+  border-color: var(--color-deep);
+  color: var(--color-white);
 }
 
-.process-card:hover .svg-needle {
-  animation: compassWiggle 1.5s ease-in-out infinite;
+.about__cta:hover .about__cta-icone {
+  background: var(--color-white);
+  color: var(--color-deep);
 }
 
-@keyframes rotateClockwise {
-  from {
-    transform: rotate(0deg);
-    transform-origin: 100px 80px;
-  }
-  to {
-    transform: rotate(360deg);
-    transform-origin: 100px 80px;
-  }
+.about__cta:hover .about__cta-icone i {
+  transform: rotate(0deg);
 }
 
-@keyframes rotateCounterClockwise {
-  from {
-    transform: rotate(0deg);
-    transform-origin: 100px 80px;
-  }
-  to {
-    transform: rotate(-360deg);
-    transform-origin: 100px 80px;
-  }
+.about__cta:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 4px;
 }
 
-@keyframes compassWiggle {
-  0%, 100% {
-    transform: rotate(0deg);
-    transform-origin: 100px 80px;
-  }
-  30% {
-    transform: rotate(12deg);
-    transform-origin: 100px 80px;
-  }
-  70% {
-    transform: rotate(-12deg);
-    transform-origin: 100px 80px;
-  }
+/* Dores do produtor: lista que abre uma linha por vez. A aberta mostra
+   como a Gaia resolve. Abre ao passar o mouse, focar ou tocar (Js/sobre.js). */
+.about__lista {
+  list-style: none;
+  border-top: 1px solid rgba(46, 50, 36, 0.14);
 }
 
-.process-card:hover .svg-node--1 {
-  animation: pulseNodeTop 2s infinite ease-in-out;
-}
-.process-card:hover .svg-node--2 {
-  animation: pulseNodeBottom 2s infinite ease-in-out 1s;
+.about__dor {
+  position: relative;
+  border-bottom: 1px solid rgba(46, 50, 36, 0.14);
 }
 
-@keyframes pulseNodeTop {
-  0%, 100% {
-    transform: scale(1);
-    transform-origin: 100px 20px;
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.3);
-    transform-origin: 100px 20px;
-    opacity: 1;
-    filter: drop-shadow(0 0 4px var(--color-sage));
-  }
+/* Traço verde que cresce embaixo da linha aberta */
+.about__dor::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--color-mid);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes pulseNodeBottom {
-  0%, 100% {
-    transform: scale(1);
-    transform-origin: 100px 140px;
-    opacity: 0.8;
-  }
-  50% {
-    transform: scale(1.3);
-    transform-origin: 100px 140px;
-    opacity: 1;
-    filter: drop-shadow(0 0 4px var(--color-sage));
-  }
+.about__dor.is-aberta::after {
+  transform: scaleX(1);
 }
 
-/* ---- Card 3: Suporte — Draw curve & Float badge ---- */
-
-.svg-chart-curve {
-  stroke-dasharray: 250;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset 1.5s ease-in-out;
+.about__dor-botao {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-md) 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
 }
 
-.process-card:hover .svg-chart-curve {
-  animation: drawLine 1.5s ease-out forwards;
+.about__dor-botao:focus-visible {
+  outline: 2px solid var(--color-mid);
+  outline-offset: 0.4rem;
 }
 
-@keyframes drawLine {
-  from {
-    stroke-dashoffset: 250;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+.about__dor-num {
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-overline);
+  color: var(--color-sage);
 }
 
-.svg-floating-card {
-  transition: transform var(--transition-slow), filter var(--transition-slow);
+.about__dor-titulo {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-light);
+  color: var(--color-deep);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-ui);
+  transition: color 0.4s ease;
 }
 
-.process-card:hover .svg-floating-card {
-  transform: translateY(-3px);
-  filter: drop-shadow(0 3px 6px rgba(30, 37, 24, 0.06));
+.about__dor.is-aberta .about__dor-titulo,
+.about__dor-botao:hover .about__dor-titulo {
+  color: var(--color-forest);
 }
 
-.svg-chart-point {
-  transition: transform var(--transition-base), fill var(--transition-base);
+/* Ícone de mais que vira menos */
+.about__dor-icone {
+  position: relative;
+  width: 1.4rem;
+  height: 1.4rem;
 }
 
-.process-card:hover .svg-chart-point {
-  transform: scale(1.25);
-  transform-origin: 176px 38px;
-  fill: var(--color-primary);
+.about__dor-icone::before,
+.about__dor-icone::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1px;
+  background: var(--color-forest);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- Reduced Motion overrides ---- */
+.about__dor-icone::after {
+  transform: rotate(90deg);
+}
+
+.about__dor.is-aberta .about__dor-icone::after {
+  transform: rotate(0deg);
+}
+
+/* Corpo: altura animada por grid (0fr para 1fr), texto entra depois */
+.about__dor-corpo {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about__dor.is-aberta .about__dor-corpo {
+  grid-template-rows: 1fr;
+}
+
+.about__dor-texto {
+  overflow: hidden;
+  min-height: 0;
+  padding-left: calc(4rem + var(--space-md));
+  max-width: 52rem;
+  font-size: var(--text-body);
+  color: var(--color-mist);
+  line-height: var(--leading-body);
+  opacity: 0;
+  transform: translateY(0.8rem);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.about__dor.is-aberta .about__dor-texto {
+  padding-bottom: var(--space-md);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease 0.2s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .process-card:hover,
-  .process-card__vector-wrapper,
-  .process-card:hover .process-card__vector-wrapper,
-  .process-card:hover .svg-scan-line,
-  .process-card:hover .svg-accent-circle,
-  .process-card:hover .svg-search-lens,
-  .process-card:hover .svg-doc-inner,
-  .process-card:hover .svg-ring--mid,
-  .process-card:hover .svg-ring--outer,
-  .process-card:hover .svg-compass,
-  .process-card:hover .svg-needle,
-  .process-card:hover .svg-node--1,
-  .process-card:hover .svg-node--2,
-  .process-card:hover .svg-chart-curve,
-  .process-card:hover .svg-floating-card,
-  .process-card:hover .svg-chart-point {
-    animation: none !important;
-    transform: none !important;
+  .about__dor *,
+  .about__dor::after,
+  .about__dor-corpo {
     transition: none !important;
   }
 }
@@ -1855,35 +2188,16 @@ button {
   position: relative;
 }
 
-/* DS3: linha divisória com gradiente centrado + ponto sage */
+/* Divisória entre seções da mesma cor: um fio só, na largura do conteúdo
+   (09/12/2026; saiu a linha em degradê com o ponto no meio) */
 .projetos::before {
   content: "";
   position: absolute;
   top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 70%;
+  left: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
+  right: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
   height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(138, 148, 112, 0.45) 30%,
-    rgba(138, 148, 112, 0.45) 70%,
-    transparent 100%
-  );
-}
-
-.projetos::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-sage);
-  opacity: 0.6;
+  background: rgba(46, 50, 36, 0.10);
 }
 
 .projetos__head {
@@ -2674,4 +2988,193 @@ button {
   border-color: rgba(138, 148, 112, 0.35);
   color: var(--color-stone);
   transform: translateY(-2px);
+}
+
+/* ===================================
+   FUNDOS EM BRANCO (teste de 07/12/2026)
+   Projetos sem bege; Depoimentos sem verde escuro, brilho e quadriculado.
+   Para desfazer, apagar este bloco.
+=================================== */
+.projetos {
+  background: var(--color-white);
+}
+
+.testimonials {
+  background: var(--color-white);
+}
+
+/* mesma divisória de Projetos: um fio na largura do conteúdo (09/12/2026) */
+.testimonials::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
+  right: max(var(--container-pad), calc((100% - var(--container-max)) / 2 + var(--container-pad)));
+  height: 1px;
+  background: rgba(46, 50, 36, 0.10);
+}
+
+.testimonials__bg-glow,
+.testimonials__bg-grid {
+  display: none;
+}
+
+.testimonials__header .overline {
+  color: var(--color-mid);
+}
+
+.testimonials__header .overline::before,
+.testimonials__header .overline::after {
+  background: var(--color-mid);
+}
+
+.testimonials__header h2 {
+  color: var(--color-forest);
+}
+
+.testimonial-card {
+  background: var(--color-white);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(46, 50, 36, 0.14);
+}
+
+.testimonial-card:hover {
+  border-color: rgba(93, 102, 64, 0.4);
+  box-shadow: 0 12px 32px rgba(30, 37, 24, 0.08);
+}
+
+.testimonial-card::before {
+  color: rgba(93, 102, 64, 0.12);
+}
+
+.testimonial-card__stars {
+  color: var(--color-mid);
+}
+
+.testimonial-card__quote {
+  color: var(--color-mist);
+}
+
+.testimonial-card__footer {
+  border-top-color: rgba(46, 50, 36, 0.10);
+}
+
+.testimonial-card__avatar {
+  background: rgba(93, 102, 64, 0.08);
+  border-color: rgba(93, 102, 64, 0.22);
+  color: var(--color-mid);
+}
+
+.testimonial-card__cite strong {
+  color: var(--color-forest);
+}
+
+.testimonial-card__cite span {
+  color: var(--color-mist);
+}
+
+.testimonials__bottom {
+  border-top-color: rgba(46, 50, 36, 0.10);
+}
+
+.testimonials__metric-num {
+  color: var(--color-mid);
+}
+
+.testimonials__metric-label {
+  color: var(--color-mist);
+}
+
+/* ===================================
+   Serviços · etiquetas da maquete, versão 2 (08/12/2026, aprovada pelo João).
+   Entrada em 3 tempos, como em apresentação de arquitetura: o ponto
+   aparece no chão, a linha sobe e o nome assenta no topo. Saída rápida e
+   ao contrário. Só opacity e transform (60 FPS).
+=================================== */
+.servicos__etiqueta--pino > * {
+  transition: none;
+}
+
+/* Ponto no chão: cresce do centro */
+.servicos__etiqueta--pino .servicos__etiqueta-ponto {
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+.servicos__etiqueta--pino.is-visivel .servicos__etiqueta-ponto {
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.34, 1.3, 0.64, 1);
+  transition-delay: calc(var(--atraso, 0.35s) + var(--ordem, 0) * 0.12s);
+}
+
+/* Linha: sobe a partir do ponto, devagar no começo e no fim */
+.servicos__etiqueta--pino .servicos__etiqueta-linha {
+  opacity: 0;
+  transform: scaleY(0);
+  transition: opacity 0.2s ease, transform 0.25s ease;
+}
+.servicos__etiqueta--pino.is-visivel .servicos__etiqueta-linha {
+  opacity: 1;
+  transform: scaleY(1);
+  transition: opacity 0.3s ease, transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: calc(var(--atraso, 0.35s) + 0.15s + var(--ordem, 0) * 0.12s);
+}
+
+/* Nome: sobe um pouco e assenta, sem quique */
+.servicos__etiqueta--pino .servicos__etiqueta-rotulo {
+  opacity: 0;
+  transform: translateY(0.8rem) scale(0.97);
+  transition: opacity 0.18s ease, transform 0.25s ease;
+}
+.servicos__etiqueta--pino.is-visivel .servicos__etiqueta-rotulo {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.6s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--atraso, 0.35s) + 0.55s + var(--ordem, 0) * 0.12s);
+}
+
+/* Acabamento: pílula mais leve e linha mais fina */
+.servicos__etiqueta-rotulo {
+  padding: 0.55rem 1.3rem 0.55rem 1.05rem;
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(46, 50, 36, 0.08);
+  box-shadow: 0 0.1rem 0.2rem rgba(30, 37, 24, 0.05), 0 1rem 2.4rem rgba(30, 37, 24, 0.12);
+}
+.servicos__etiqueta-linha {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.35));
+  box-shadow: none;
+}
+
+/* Pulso do ponto: mais lento e discreto */
+.servicos__etiqueta.is-visivel .servicos__etiqueta-ponto::after {
+  animation: etiqueta-pulso-suave 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation-delay: calc(1.6s + var(--ordem, 0) * 0.3s);
+}
+@keyframes etiqueta-pulso-suave {
+  0% { opacity: 0.6; transform: scale(0.5); }
+  60%, 100% { opacity: 0; transform: scale(1.35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .servicos__etiqueta--pino .servicos__etiqueta-ponto,
+  .servicos__etiqueta--pino .servicos__etiqueta-linha,
+  .servicos__etiqueta--pino .servicos__etiqueta-rotulo {
+    transition: opacity 0.2s ease;
+    transform: none;
+  }
+}
+
+/* ===================================
+   Rótulos sem traço (João, 09/12/2026): sai a linha antes (e depois) do
+   texto em todos os rótulos do site.
+=================================== */
+.section-header .overline::before,
+.projetos__eyebrow::before,
+.testimonials__header .overline::before,
+.testimonials__header .overline::after,
+.cta-final__eyebrow::before,
+.cta-final__eyebrow::after {
+  content: none;
 }
