@@ -2759,7 +2759,7 @@ button {
 /* — Title — */
 .cta-final__title {
   font-family: var(--font-display);
-  font-size: clamp(3.2rem, 5vw, 6.4rem);
+  font-size: var(--text-h2);
   font-weight: var(--weight-regular);
   color: var(--color-white);
   letter-spacing: var(--tracking-snug);
@@ -2783,8 +2783,6 @@ button {
 .cta-final__btn {
   margin-top: var(--space-sm);
   transition-delay: 0.20s;
-  font-size: 1.5rem;
-  padding: 1.6rem 3.2rem;
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
 }
 
@@ -2821,9 +2819,6 @@ button {
     min-height: 75vh;
   }
 
-  .cta-final__title {
-    font-size: clamp(2.8rem, 4.5vw, 5rem);
-  }
 }
 
 @media (max-width: 768px) {
@@ -2836,18 +2831,6 @@ button {
     padding-block: var(--space-4xl);
   }
 
-  .cta-final__title {
-    font-size: clamp(2.8rem, 7vw, 4rem);
-  }
-
-  .cta-final__sub {
-    font-size: 1.5rem;
-  }
-
-  .cta-final__btn {
-    padding: 1.4rem 2.6rem;
-    font-size: 1.4rem;
-  }
 
   .cta-final__eyebrow::before,
   .cta-final__eyebrow::after {
@@ -2863,10 +2846,6 @@ button {
   .cta-final__content {
     padding-block: var(--space-3xl);
     gap: var(--space-md);
-  }
-
-  .cta-final__title {
-    font-size: clamp(2.6rem, 8vw, 3.2rem);
   }
 
   .cta-final__sub br {

@@ -239,3 +239,81 @@
 }
 
 .footer__caixa .footer__link--todos:hover i { transform: translateX(0.3rem); }
+
+/* CTA final no padrão do site (09/12/2026, João): título no token de H2,
+   texto no token de corpo, rótulo no token de rótulo e o botão é o .btn
+   comum, igual aos demais. Nada de tamanho próprio aqui. */
+.cta-final__title {
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.cta-final__eyebrow {
+  font-size: var(--text-label);
+}
+
+.cta-final__sub {
+  font-size: var(--text-body);
+}
+
+/* Botão do CTA final = o mesmo botão do Quem Somos sobre foto (pílula de
+   vidro com o círculo da seta), 09/12/2026, João: "o botão está diferente
+   do que fizemos até agora". Só a cor muda por estar sobre a foto escura. */
+.cta-final .cta-final__cta {
+  margin-top: var(--space-sm);
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.cta-final .cta-final__cta .about__cta-icone {
+  background: var(--color-white);
+  color: var(--color-deep);
+}
+
+.cta-final .cta-final__cta:hover {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-deep);
+}
+
+.cta-final .cta-final__cta:hover .about__cta-icone {
+  background: var(--color-deep);
+  color: var(--color-white);
+}
+
+/* Véu do CTA (09/12/2026, João: "quero essa overlay, mas mais suave e profissional"):
+   o mesmo véu verde-floresta de antes, uniforme e com a borda um pouco mais
+   fechada, só que mais fino e sem o filtro de brilho empilhado por baixo. */
+.fechamento .cta-final__img {
+  filter: brightness(0.92) saturate(0.95);
+}
+
+.fechamento > .cta-final__overlay {
+  background:
+    radial-gradient(
+      ellipse 90% 80% at 50% 45%,
+      rgba(18, 23, 14, 0) 0%,
+      rgba(18, 23, 14, 0.24) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(30, 37, 24, 0.38) 0%,
+      rgba(30, 37, 24, 0.30) 45%,
+      rgba(30, 37, 24, 0.42) 100%
+    );
+}
+
+/* Título do CTA com o mesmo tratamento do título do hero (09/12/2026, João:
+   "o mesmo efeito do texto do header"): peso leve e as palavras finais no
+   gradiente sage → stone (.hero__accent), sem sombra por trás. */
+.cta-final__title {
+  font-weight: var(--weight-light);
+  text-shadow: none;
+}
+
+.cta-final__title .hero__accent {
+  white-space: normal;
+}
