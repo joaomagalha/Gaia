@@ -213,6 +213,25 @@
   }
 }
 
+/* Celular (11/12/2026, João: maquete "ocupando um pouco mais da parte de baixo",
+   texto menor): a maquete fica com toda a altura que sobra e o painel de texto
+   só com a altura do conteúdo (o palco empilha os 6, então não pula de etapa). */
+@media (max-width: 767px) {
+  .servicos__pin {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .servicos .servicos__lado { /* .servicos na frente: vence o servicos-prancha.css, que carrega depois */
+    row-gap: var(--space-md);
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-lg);
+  }
+
+  .servicos__item {
+    align-self: start;
+  }
+}
+
 /* Maquete no celular (07/12/2026): etiqueta vira só o ponto; o nome abre ao tocar.
    Antes, na etapa 6, "Limite do CAR", "Reserva legal" e "APP do rio" se encavalavam. */
 .servicos__etiqueta--toque .servicos__etiqueta-rotulo,

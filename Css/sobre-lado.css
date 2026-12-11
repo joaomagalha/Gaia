@@ -203,3 +203,104 @@
    seção (10/12/2026). O JS ainda marca .tem-entrada/.is-dentro, sem efeito. */
 .about__titulo .linha,
 .about__titulo .linha-in { display: block; }
+
+/* ---------- Celular (11/12/2026) ----------
+   João: "muito escura e o texto não dá vontade de ler". A foto fica só no
+   alto, clara, com o título no pé dela; texto, números e botão saem da foto
+   e vão para fundo claro, com letra escura (tipografia de Serviços). */
+@media (max-width: 767px) {
+  section.about { /* section na frente: vence o secoes-altura.css, que carrega depois */
+    padding: 0 0 var(--space-4xl);
+    background: var(--color-white);
+    color: var(--color-deep);
+  }
+
+  .about__fundo {
+    inset: 0 0 auto 0;
+    height: 46rem;
+  }
+
+  .about__fundo img {
+    object-position: center 55%;
+  }
+
+  /* véu só embaixo, onde o título fica; o resto da foto aparece clara */
+  .about__fundo::after {
+    background: linear-gradient(to bottom, rgba(12, 16, 10, 0) 30%, rgba(12, 16, 10, 0.25) 55%, rgba(12, 16, 10, 0.72) 100%);
+  }
+
+  .about__grade {
+    gap: 0;
+  }
+
+  .about__cabeca {
+    min-height: 46rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: var(--space-xl);
+  }
+
+  .about__conteudo {
+    padding-top: var(--space-xl);
+  }
+
+  .about__titulo,
+  .about__desc,
+  .about__fatos {
+    text-shadow: none;
+  }
+
+  .about__titulo {
+    text-shadow: 0 1px 16px rgba(10, 14, 8, 0.4);
+  }
+
+  .about__desc-lead {
+    color: var(--color-forest);
+  }
+
+  .about__desc-destaque {
+    color: var(--color-mid);
+  }
+
+  .about__desc-apoio {
+    color: var(--color-mist);
+  }
+
+  .about__fato {
+    border-top-color: rgba(46, 50, 36, 0.14);
+  }
+
+  .about__fato-valor {
+    color: var(--color-forest);
+  }
+
+  .about__fato-mais {
+    color: var(--color-mid);
+  }
+
+  .about__fato-rotulo {
+    color: var(--color-mist);
+  }
+
+  /* em fundo claro o botão vira o .botao--escuro do botoes.css (mesmos valores) */
+  .about .about__cta.botao,
+  .about .about__cta.botao:hover { /* vence o .botao--claro do botoes.css, que carrega depois */
+    color: var(--color-white);
+    border-color: transparent;
+    background: linear-gradient(145deg, rgba(74, 82, 51, 0.9) 0%, rgba(46, 50, 36, 0.94) 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px rgba(46, 50, 36, 0.2);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .about .about__cta.botao:hover {
+    background: linear-gradient(145deg, rgba(93, 102, 64, 0.92) 0%, rgba(58, 63, 45, 0.94) 100%);
+  }
+
+  .about .about__cta.botao .about__cta-icone,
+  .about .about__cta.botao:hover .about__cta-icone {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--color-white);
+  }
+}

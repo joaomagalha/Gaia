@@ -99,3 +99,41 @@
   filter: blur(10px);
   pointer-events: none;
 }
+
+/* ---------- Ritmo entre seções brancas no celular e tablet (11/12/2026) ----------
+   João: "entre essas seções brancas não tem um padrão de espaçamento nem de
+   término". Antes: Quem Somos → Como Trabalhamos com 208 px de vão e sem
+   divisória; Como Trabalhamos → Serviços com a divisória a 16 px de um lado e
+   112 px do outro. Agora toda seção branca tem o mesmo respiro em cima e
+   embaixo (--secao-respiro) e começa com o mesmo fio da vitrine, no meio do
+   vão. Sem min-height de tela cheia aqui: em tela estreita ele centralizava o
+   conteúdo e criava vãos diferentes. O computador fica como estava. */
+@media (max-width: 1023px) {
+  :root { --secao-respiro: var(--space-3xl); }
+
+  .metodo,
+  .vitrine,
+  .testimonials {
+    min-height: 0;
+    padding-block: var(--secao-respiro);
+    scroll-margin-top: 2.4rem; /* o título não fica embaixo do menu fixo (81 px) ao vir por âncora */
+  }
+
+
+  .metodo { position: relative; }
+
+  .metodo::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: var(--container-pad);
+    right: var(--container-pad);
+    height: 1px;
+    background: rgba(46, 50, 36, 0.10); /* mesmo fio da .vitrine::before */
+  }
+}
+
+/* Quem Somos só fica branco embaixo no celular (sobre-lado.css); no tablet segue a foto cheia */
+@media (max-width: 767px) {
+  section.about { padding-bottom: var(--secao-respiro); min-height: 0; }
+}

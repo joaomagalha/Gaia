@@ -768,3 +768,35 @@
 @media (prefers-reduced-motion: reduce) {
   .relatos__item { filter: none; }
 }
+
+/* ===================================================================
+   Celular, card mais baixo e refinado (11/12/2026, João: "diminua um
+   pouco e refine mais esse card no mobile"). Antes: 631 px de altura
+   em 390, com vão solto entre o autor e os controles e a carta alta.
+   Agora: respiros menores e iguais, citação no topo, autor em duas
+   linhas (nome, cargo), controles colados e carta mais baixa.
+   =================================================================== */
+@media (max-width: 767px) {
+  .relatos__texto {
+    padding: var(--space-lg) var(--space-lg) var(--space-md);
+    gap: var(--space-lg);
+  }
+
+  .relatos__lista { align-items: start; }
+
+  .relatos__item { gap: var(--space-md); }
+
+  .relatos__cite {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+
+  .relatos__controles { padding-top: var(--space-md); }
+
+  .relatos__carta { height: 20rem; }
+
+  .relatos__regiao { top: var(--space-sm); right: var(--space-sm); }
+
+  .relatos__etiqueta { padding: var(--space-sm) var(--space-md); }
+}

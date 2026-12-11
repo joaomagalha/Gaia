@@ -11,6 +11,8 @@
 
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash === '#estatico';
   const mobile = window.matchMedia('(max-width: 1023px)').matches;
+  // só o celular (tela em pé) ganha a câmera mais perto e mais alta; tablet fica como era
+  const celular = window.matchMedia('(max-width: 767px)').matches;
   const toque = window.matchMedia('(pointer: coarse)').matches;
 
   // Com WebGL, esconde o mapa antigo (SVG) desde já, pra ele não piscar antes
@@ -1253,7 +1255,9 @@
     const ZOOMS = [1.1, 1.0, 0.92, 0.9, 0.9, 0.96, 1.05].map((z) => (mobile ? Math.max(z, 0.96) : z));
     // Sem botão de zoom (10/12/2026, João): a câmera só segue o scroll e o arrastar
     const vistaGeral = false;
-    const ELEV = THREE.MathUtils.degToRad(33);
+    // No celular a câmera fica mais alta: a tela em pé tem altura sobrando e a
+    // maquete vista mais de cima ocupa esse espaço (11/12/2026)
+    const ELEV = THREE.MathUtils.degToRad(celular ? 42 : 33);
     let ang = 0.75, elev = ELEV, raio = 40, orbita = 0;
     let ativa = 0;
 
@@ -1271,11 +1275,19 @@
     const CANTOS = [];
     [-1, 1].forEach((sx) => [-1, 1].forEach((sz) => [BASE_FUNDO, 1.3].forEach((y) => CANTOS.push(new THREE.Vector3(sx * LB, y, sz * LB)))));
     const vTeste = new THREE.Vector3();
+    // Celular (11/12/2026, João: "a maquete ocupe um espaço maior"): a tela em pé
+    // deixava a câmera longe demais (raioBase usa a largura) e sobrava vazio em
+    // cima e embaixo. Lá a câmera parte mais perto e só recua até caber, quase
+    // de borda a borda.
+    const FOLGA_X = celular ? 0.94 : 0.9; // um respiro dos lados pros nomes
+    const FOLGA_BAIXO = celular ? 0.88 : 0.8;
+    const PARTIDA = celular ? 0.7 : 1;
     function raioQueCabe(a, e, f, r) {
+      r *= PARTIDA;
       camTeste.fov = camera.fov;
       camTeste.aspect = camera.aspect;
       camTeste.updateProjectionMatrix();
-      for (let i = 0; i < 14; i++) {
+      for (let i = 0; i < 24; i++) {
         camTeste.position.set(f.x + Math.cos(a) * Math.cos(e) * r, f.y + Math.sin(e) * r, f.z + Math.sin(a) * Math.cos(e) * r);
         camTeste.lookAt(f);
         camTeste.updateMatrixWorld();
@@ -1283,10 +1295,10 @@
         for (const c of CANTOS) {
           vTeste.copy(c).project(camTeste);
           // embaixo sobra mais espaço: lá ficam o "Ver tudo" e a dica de girar
-          m = Math.max(m, Math.abs(vTeste.x) / 0.9, vTeste.y / 0.9, -vTeste.y / 0.8);
+          m = Math.max(m, Math.abs(vTeste.x) / FOLGA_X, vTeste.y / 0.9, -vTeste.y / FOLGA_BAIXO);
         }
         if (m <= 1) return r;
-        r *= 1.05;
+        r *= celular ? 1.03 : 1.05; // no computador, o passo de antes (sem mudar o enquadramento)
       }
       return r;
     }
@@ -1338,7 +1350,12 @@
       el.innerHTML = html;
       caixaEtiq.appendChild(el);
       const naEtapa = typeof noCelular === 'function' && mobile ? (n) => quando(n) && noCelular(n) : quando;
-      etiquetas.push({ el, pos: new THREE.Vector3(x, altura(x, z) + dy, z), quando: naEtapa, on: false });
+      etiquetas.push({
+        el, pos: new THREE.Vector3(x, altura(x, z) + dy, z), quando: naEtapa, on: false,
+        pino: classe.includes('--pino'), licenca: classe.includes('--licenca'),
+        rot: el.querySelector('.servicos__etiqueta-rotulo'), lin: el.querySelector('.servicos__etiqueta-linha'),
+        tam: null, dx: 0, sobe: 0, px: 0, py: 0, dentro: false,
+      });
     }
     const soAte4 = (n) => n >= 1 && n <= 4;
     // No celular as etiquetas se encavalavam: lá fica só o ponto, e o nome abre ao tocar
@@ -1385,15 +1402,57 @@
           // Etapas 1 a 4: aparece logo e, no celular, já com o nome aberto
           const doAssunto = on && soAte4(ativa);
           e.el.style.setProperty('--atraso', doAssunto ? '0.08s' : '0.35s');
-          if (mobile) e.el.classList.toggle('is-aberta', doAssunto);
+          // No celular o nome já vem aberto nas etapas 1 a 4 e também na 6 (11/12/2026,
+          // João: os pinos da etapa 6 ficavam "sem bullet"); arrumarNoCelular evita encavalar
+          if (mobile) e.el.classList.toggle('is-aberta', on && (soAte4(ativa) || ativa === 6));
+          e.tam = null;
           if (!on) e.el.classList.remove('is-aberta'); // saiu da etapa: fecha o nome aberto
         }
         if (!on && !e.el.classList.contains('is-visivel')) return;
         proj.copy(e.pos).project(camera);
         const dentroTela = proj.z < 1 && Math.abs(proj.x) < 1.02 && Math.abs(proj.y) < 1.02;
         e.el.style.visibility = dentroTela ? '' : 'hidden';
-        e.el.style.transform = 'translate3d(' + ((proj.x * 0.5 + 0.5) * w).toFixed(1) + 'px,' + ((-proj.y * 0.5 + 0.5) * h).toFixed(1) + 'px,0)';
+        e.px = (proj.x * 0.5 + 0.5) * w;
+        e.py = (-proj.y * 0.5 + 0.5) * h;
+        e.dentro = dentroTela;
+        e.el.style.transform = 'translate3d(' + e.px.toFixed(1) + 'px,' + e.py.toFixed(1) + 'px,0)';
       });
+      if (mobile) arrumarNoCelular(w);
+    }
+
+    // Celular (11/12/2026): os nomes nunca saem da tela nem se encavalam. O ponto fica
+    // no lugar certo da maquete; quem anda é o rótulo (de lado, até caber) e a linha
+    // guia (cresce pra cima quando um rótulo bate em outro). O selo da licença só
+    // anda de lado. Tudo suavizado, pra não tremer com a câmera girando.
+    function arrumarNoCelular(w) {
+      const MARGEM = 8, LINHA = 24, FOLGA = 4;
+      const postos = [];
+      const lista = etiquetas.filter((e) => e.dentro && e.el.classList.contains('is-visivel')
+        && (e.licenca || (e.pino && e.el.classList.contains('is-aberta'))));
+      lista.sort((a, b) => b.py - a.py); // de baixo pra cima: o de cima é que desvia
+      for (const e of lista) {
+        const caixa = e.pino ? e.rot : e.el;
+        if (!e.tam) e.tam = [caixa.offsetWidth, caixa.offsetHeight];
+        const [lw, lh] = e.tam;
+        const cx = Math.min(Math.max(e.px, MARGEM + lw / 2), w - MARGEM - lw / 2);
+        const base = e.pino ? e.py - 7 - LINHA : e.py - 0.3 * lh; // fundo da caixa
+        let sobe = 0;
+        for (let i = 0; i < 16; i++) {
+          const b = base - sobe, t = b - lh, l = cx - lw / 2, r = cx + lw / 2;
+          if (!postos.some((p) => l < p[2] + FOLGA && r + FOLGA > p[0] && t < p[3] + FOLGA && b + FOLGA > p[1])) break;
+          sobe += 8;
+        }
+        if (!e.pino) sobe = 0;
+        postos.push([cx - lw / 2, base - sobe - lh, cx + lw / 2, base - sobe]);
+        e.dx += (cx - e.px - e.dx) * 0.25;
+        e.sobe += (sobe - e.sobe) * 0.25;
+        if (e.pino) {
+          e.rot.style.translate = e.dx.toFixed(1) + 'px 0';
+          e.lin.style.height = (LINHA + e.sobe).toFixed(1) + 'px';
+        } else {
+          e.el.style.translate = 'calc(-50% + ' + e.dx.toFixed(1) + 'px) -130%';
+        }
+      }
     }
 
     let composer = null, passoAO = null;

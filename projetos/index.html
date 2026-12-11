@@ -22,10 +22,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <link rel="preload" as="image" imagesrcset="../Imagens/Hero/projetos-hero-1280.webp?v=1 1280w, ../Imagens/Hero/projetos-hero-2560.webp?v=1 2560w" imagesizes="100vw" fetchpriority="high">
   <link rel="stylesheet" href="../Css/icones.css?v=4">
   <link rel="stylesheet" href="../Css/fonts.css">
   <link rel="stylesheet" href="../Css/variables.css?v=20261211a">
-  <link rel="stylesheet" href="../Css/style.css?v=20261211g">
+  <link rel="stylesheet" href="../Css/style.css?v=20261211i">
   <link rel="stylesheet" href="../Css/responsivo.css?v=20261210o">
   <link rel="stylesheet" href="../Css/rodape-caixa.css?v=13">
   <link rel="stylesheet" href="../Css/botoes.css?v=3">
@@ -100,11 +101,28 @@
   <main>
 
     <!-- HERO DA PÁGINA -->
-    <section class="page-hero" aria-label="Projetos">
-      <div class="container page-hero__content">
-        <p class="overline overline--light" data-aos="fade-down">Portfólio</p>
-        <h1 class="page-hero__title" data-aos="fade-up" data-aos-delay="100">Nossos Projetos</h1>
-        <p class="page-hero__sub" data-aos="fade-up" data-aos-delay="200">Conheça projetos executados pela Gaia em todo o Mato Grosso, do diagnóstico à regularização completa.</p>
+    <!-- Hero igual à da home e à de Serviços (11/12/2026): foto cheia presa no topo, a lista sobe por cima -->
+    <section class="hero hero--projetos" aria-label="Projetos">
+      <div class="hero__bg">
+        <img class="hero__video"
+          src="../Imagens/Hero/projetos-hero-2560.webp?v=1"
+          srcset="../Imagens/Hero/projetos-hero-1280.webp?v=1 1280w, ../Imagens/Hero/projetos-hero-2560.webp?v=1 2560w"
+          sizes="100vw" width="2560" height="1429" fetchpriority="high" decoding="async" alt="" aria-hidden="true">
+        <div class="hero__overlay" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero__content container">
+        <h1 class="hero__title">Projetos da Gaia em todo o Mato Grosso, do diagnóstico à <span class="hero__accent">regularização completa.</span></h1>
+        <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20(p%C3%A1gina%20de%20Projetos)%20e%20quero%20falar%20com%20um%20especialista."
+          class="hero__link botao botao--claro" target="_blank" rel="noopener noreferrer">
+          <span class="hero__link-text">Fale com a Gaia</span>
+          <span class="hero__link-icon botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+      </div>
+
+      <div class="hero__footer container">
+        <p class="hero__footer-local"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Mato Grosso, Brasil</p>
+        <p class="hero__footer-sign">Nossos projetos</p>
       </div>
     </section>
 
@@ -267,6 +285,12 @@
       btnBack.addEventListener('click', function(e) { e.preventDefault(); history.back(); });
     }
     if (window.AOS) AOS.init({ duration: 800, easing: 'ease-out', once: true, offset: 60 }); else document.querySelectorAll('[data-aos]').forEach((e) => e.removeAttribute('data-aos'));
+    // hero presa no topo: escurece e a foto cresce de leve enquanto é coberta (igual a Serviços)
+    (function () {
+      var hero = document.querySelector('.hero'); if (!hero) return; var ag = false;
+      function cobre() { ag = false; var t = Math.min(Math.max(window.scrollY / hero.offsetHeight, 0), 1); hero.style.setProperty('--hero-cover', (t * t * (3 - 2 * t)).toFixed(3)); }
+      window.addEventListener('scroll', function () { if (!ag) { ag = true; requestAnimationFrame(cobre); } }, { passive: true }); cobre();
+    })();
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
       navbar.classList.toggle('scrolled', window.scrollY > 80);
