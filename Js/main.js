@@ -34,13 +34,22 @@ updateNavbar();
 const hero = document.querySelector('.hero');
 let heroTicking = false;
 
+// Altura da hero guardada (11/12/2026): ler offsetHeight a cada quadro de rolagem
+// obrigava o celular a refazer o layout; só muda quando a tela muda de tamanho
+let heroAltura = hero ? hero.offsetHeight : 1;
+let heroUltimo = '';
+window.addEventListener('resize', () => { if (hero) heroAltura = hero.offsetHeight; });
+
 function updateHeroCover() {
   heroTicking = false;
   if (!hero) return;
-  const t = Math.min(Math.max(window.scrollY / hero.offsetHeight, 0), 1);
+  const t = Math.min(Math.max(window.scrollY / heroAltura, 0), 1);
   // Curva suave (começa devagar e acelera), pra não parecer mecânico
   const p = t * t * (3 - 2 * t);
-  hero.style.setProperty('--hero-cover', p.toFixed(3));
+  const v = p.toFixed(3);
+  if (v === heroUltimo) return; // passada a hero, para de gravar
+  heroUltimo = v;
+  hero.style.setProperty('--hero-cover', v);
 }
 
 window.addEventListener('scroll', () => {

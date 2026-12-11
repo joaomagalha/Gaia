@@ -28,8 +28,17 @@
     navbar.classList.toggle('navbar--sobre-claro', window.scrollY > 80 && fundoClaro());
   }
 
+  // 11/12/2026: no máximo a cada 150 ms (com uma última conferida no fim). Antes
+  // rodava a cada quadro de rolagem, e o elementsFromPoint força o celular a
+  // recalcular a página inteira: na seção da maquete isso travava a rolagem.
+  let ultimo = 0, sobra = 0;
   window.addEventListener('scroll', () => {
-    if (!agendado) { agendado = true; requestAnimationFrame(atualizar); }
+    if (agendado) return;
+    const espera = 150 - (performance.now() - ultimo);
+    agendado = true;
+    clearTimeout(sobra);
+    const rodar = () => requestAnimationFrame(() => { ultimo = performance.now(); atualizar(); });
+    if (espera <= 0) rodar(); else sobra = setTimeout(rodar, espera);
   }, { passive: true });
   atualizar();
 })();

@@ -20,7 +20,10 @@
     agendado = false;
     const caixa = secao.getBoundingClientRect();
     const t = Math.min(Math.max(-caixa.top / curso(), 0), 1);
-    secao.style.setProperty('--servicos-progresso', t.toFixed(4));
+    // 11/12/2026: era uma variável de estilo na seção (--servicos-progresso), que
+    // obrigava o celular a recalcular o estilo da seção inteira a cada quadro de
+    // rolagem. Só a maquete lê esse número: fica numa propriedade de JS.
+    secao.gaiaProgresso = t;
     // Barra do topo sólida enquanto está em cima da maquete (ver style.css)
     document.documentElement.classList.toggle('nav-sobre-maquete', caixa.top < 90 && caixa.bottom > 0);
 
@@ -28,9 +31,13 @@
     const n = caixa.top > window.innerHeight * 0.35 ? 0 : Math.min(total, Math.floor(t * total) + 1);
 
     // Barra de cada marcador: cheia nos anteriores, parcial no da vez
+    // Só grava quando muda (na rolagem, quase sempre só o marcador da vez muda)
     marcadores.forEach((m, i) => {
-      const parcial = Math.min(Math.max(t * total - i, 0), 1);
-      m.style.setProperty('--marcador', parcial.toFixed(3));
+      const parcial = Math.min(Math.max(t * total - i, 0), 1).toFixed(3);
+      if (m._marcador !== parcial) {
+        m._marcador = parcial;
+        m.style.setProperty('--marcador', parcial);
+      }
     });
 
     if (n === ativo) return;

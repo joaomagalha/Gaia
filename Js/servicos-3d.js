@@ -85,9 +85,10 @@
     const dprBase = window.devicePixelRatio || 1;
     // Teto 1,75x (08/12/2026): em 2x a placa não fechava o quadro nas trocas de etapa
     // (33 ms); em 1,75x, 0 quadro lento nas 6 etapas, com a mesma nitidez (MSAA)
-    // Celular em até 1,75x (11/12/2026, João: maquete "mais bonita, profissional e real
-    // no celular, sem pesar muito"); era 1,25x e serrilhava. Tablet segue 1,25x.
-    renderer.setPixelRatio(celular ? Math.min(dprBase, 1.75) : mobile ? Math.min(dprBase, 1.25) : Math.min(Math.max(dprBase, 1.5), 1.75));
+    // Celular em 1,25x: o teste de 1,75x + sombra 2048 + mais capim (11/12/2026)
+    // deixou a rolagem travada no celular do João; medido: ~20% menos quadros e
+    // tarefas de 50 a 100 ms. Voltou pro de antes.
+    renderer.setPixelRatio(mobile ? Math.min(dprBase, 1.25) : Math.min(Math.max(dprBase, 1.5), 1.75));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
@@ -159,9 +160,7 @@
     const sol = new THREE.DirectionalLight(0xffd6a8, hdr ? 3.5 : 2.6);
     sol.position.set(-14, 10, 9);
     sol.castShadow = true;
-    // celular 2048 (era 1024, sombra das árvores serrilhada); o sol é fixo e a
-    // sombra só é refeita quando uma camada cresce, então o custo é só memória
-    const tamSombra = celular ? 2048 : mobile ? 1024 : 4096;
+    const tamSombra = mobile ? 1024 : 4096;
     sol.shadow.mapSize.set(tamSombra, tamSombra);
     Object.assign(sol.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 60 });
     sol.shadow.bias = -0.0003;
@@ -835,7 +834,7 @@
     }
     const tufoGeo = BGU.mergeGeometries(tufoPartes);
     tufoGeo.computeVertexNormals();
-    const nCapim = celular ? 2400 : mobile ? 1500 : 4500;
+    const nCapim = mobile ? 1500 : 4500;
     const capim = new THREE.InstancedMesh(tufoGeo, new THREE.MeshStandardMaterial({ roughness: 0.95 }), nCapim);
     capim.receiveShadow = true;
     const palhas = [cor(0x4f5830), cor(0x5a5f34), cor(0x47502c), cor(0x635f38), cor(0x515a30)];
@@ -1539,8 +1538,7 @@
         camadas.forEach((c) => { c.primeira = undefined; }); // refaz a faixa da APP na força de sem efeito
       }
       if (fps < 36) {
-        // no celular volta pro 1,25x de antes (cair direto pra 1x dava um salto visível)
-        renderer.setPixelRatio(celular ? Math.min(dprBase, 1.25) : 1);
+        renderer.setPixelRatio(1);
         redimensionar();
         const tilt = alvo.querySelector('.servicos__tilt');
         if (tilt) tilt.remove();
@@ -1599,8 +1597,8 @@
           ang = Math.atan2(off.z, off.x);
           sincronizar = false;
         }
-        // Lido do style inline (o Js/servicos.js grava ali): sem recalcular estilo a cada quadro
-        const prog = parseFloat(secao.style.getPropertyValue('--servicos-progresso')) || 0;
+        // O Js/servicos.js grava o progresso direto no elemento (sem estilo)
+        const prog = secao.gaiaProgresso || 0;
         // Visão do consultor: na etapa 6 a câmera dá uma volta lenta e contínua
         if (ativa === 6 && !reduzir) orbita += dt * 0.07;
         else orbita = Math.atan2(Math.sin(orbita), Math.cos(orbita)) * (1 - Math.min(1, dt * 1.5));
