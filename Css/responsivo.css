@@ -286,3 +286,19 @@
     transition: opacity 0.15s ease;
   }
 }
+
+/* Maquete sem pulo no celular (11/12/2026, João: "a maquete pisca, não está
+   profissional"). O palco usa 100dvh, que muda toda vez que a barra do
+   navegador aparece ou some ao rolar; o quadro da maquete mudava junto, o 3D
+   era redimensionado (apagava o desenho por um instante, dava um pulo de zoom
+   e os nomes se mexiam). Agora o quadro tem sempre a altura da tela com a
+   barra escondida (100lvh) e fica preso no topo; com a barra à mostra, só a
+   faixa de baixo (a sombra) fica escondida atrás do texto. */
+@media (max-width: 767px) {
+  @supports (height: 100lvh) {
+    .servicos__mapa .servicos__3d {
+      bottom: auto;
+      height: calc(100% + 100lvh - 100dvh);
+    }
+  }
+}

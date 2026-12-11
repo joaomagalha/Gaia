@@ -1496,6 +1496,8 @@
       }
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
+      // setSize apaga o desenho: redesenha já, senão a tela mostra 1 quadro vazio
+      try { desenhar(); } catch (e) { /* cena ainda montando */ }
     }
     new ResizeObserver(redimensionar).observe(alvo);
     redimensionar();
