@@ -302,3 +302,12 @@
     }
   }
 }
+
+/* Rolagem do O que fazemos mais curta no celular (11/12/2026, João: "estou
+   demorando muito para scrollar nessa seção e sair dela"). Era 600vh (5 telas
+   de rolagem pras 6 etapas); agora 360vh (2,6 telas, ~0,43 tela por etapa). */
+@media (max-width: 767px) {
+  .servicos {
+    height: 360vh;
+  }
+}
