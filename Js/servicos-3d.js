@@ -51,8 +51,23 @@
     const folga = window.requestIdleCallback || ((f) => setTimeout(f, 200));
     folga(() => io.observe(secao), { timeout: 1500 });
   }
-  if (document.readyState === 'complete') comecar();
-  else window.addEventListener('load', comecar, { once: true });
+  // 11/12/2026 (João: "demorando muito para carregar"): esperar o "load" deixava
+  // a maquete refém de script de fora (o Clarity segurava o load até ~4,6 s no
+  // 4G). Agora basta a foto da hero ter chegado (ou o load, o que vier antes).
+  let comecou = false;
+  const vai = () => { if (!comecou) { comecou = true; comecar(); } };
+  if (document.readyState === 'complete') vai();
+  else {
+    window.addEventListener('load', vai, { once: true });
+    const fotoHero = document.querySelector('.hero img');
+    if (fotoHero) {
+      if (fotoHero.complete) document.addEventListener('DOMContentLoaded', vai, { once: true });
+      else {
+        fotoHero.addEventListener('load', vai, { once: true });
+        fotoHero.addEventListener('error', vai, { once: true });
+      }
+    }
+  }
 
   async function montar(THREE, OrbitControls, RGBELoader, BGU, RoundedBoxGeometry) {
     // A montagem é pesada (~0,6 s). Ela é feita em pedaços, devolvendo a vez
@@ -100,6 +115,7 @@
 
     // ---------- Assets (HDRI e texturas) ----------
     const BASE = 'Imagens/Maquete/';
+    const TEX_CEL = celular ? '-512' : '';
     const comAssets = location.protocol !== 'file:';
     const tempo = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
     const texLoader = new THREE.TextureLoader();
@@ -129,7 +145,9 @@
     }), 9000) : null;
     const [hdr, gramaCor, gramaNormal, soloCor, soloNormal, cascaCor] = await Promise.all([
       comAssets ? tempo(new RGBELoader().loadAsync(BASE + 'ceu-entardecer-512.hdr').catch(() => null), 9000) : null,
-      tex('grama-cor.webp', true), tex('grama-normal.webp'), tex('solo-cor.webp', true), tex('solo-normal.webp'), tex('casca-cor.webp', true),
+      // Celular baixa as texturas de 512 px (11/12/2026): na tela pequena a de 1024
+      // não aparece (a grama se repete 6 vezes) e eram ~1,3 MB a mais no 4G
+      tex(`grama-cor${TEX_CEL}.webp`, true), tex(`grama-normal${TEX_CEL}.webp`), tex(`solo-cor${TEX_CEL}.webp`, true), tex(`solo-normal${TEX_CEL}.webp`), tex('casca-cor.webp', true),
     ]);
 
     // Cara de maquete fotografada: sombra de
