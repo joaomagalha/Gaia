@@ -103,16 +103,9 @@
   text-shadow: 0 1px 1.6rem rgba(20, 25, 16, 0.35);
 }
 
-.catalogo__grade .vitrine__nome {
-  max-width: 22ch;
-  font-size: var(--text-h3);
-  font-weight: var(--weight-medium);
-  line-height: var(--leading-display);
-  text-wrap: balance;
-}
+.catalogo__grade .vitrine__nome { max-width: 22ch; } /* tipo vem do vitrine.css, igual a Projetos */
 
 .catalogo__grade .vitrine__linha {
-  margin-top: var(--space-xs);
   max-width: 42ch;
   color: rgba(255, 255, 255, 0.78);
   display: -webkit-box;
@@ -121,18 +114,11 @@
   overflow: hidden;
 }
 
-/* seta cheia: o ponto de ação aparece sem precisar de hover */
-.catalogo__grade .vitrine__seta {
-  width: 4.4rem;
-  height: 4.4rem;
-  background: var(--color-white);
-  border-color: var(--color-white);
-  color: var(--color-deep);
-  text-shadow: none;
-}
+/* seta: o mesmo vidro e tamanho da home e dos cards de Projetos (Css/vitrine.css) */
 
 @media (hover: hover) {
-  .catalogo__grade .catalogo__cartao:hover .vitrine__seta { background: var(--color-mid); border-color: var(--color-mid); color: var(--color-white); }
+  .catalogo__grade .catalogo__cartao:hover .vitrine__seta { background: linear-gradient(145deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.16) 100%); color: var(--color-white); }
+  .catalogo__grade .catalogo__cartao:hover .vitrine__seta i { transform: rotate(0deg); }
 }
 
 /* ---------- Computador pequeno ---------- */

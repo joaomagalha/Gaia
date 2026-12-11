@@ -8,13 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../../Css/icones.css?v=4">
   <link rel="stylesheet" href="../../Css/fonts.css">
-  <link rel="stylesheet" href="../../Css/variables.css">
-  <link rel="stylesheet" href="../../Css/style.css?v=20261209d">
+  <link rel="stylesheet" href="../../Css/variables.css?v=20261211a">
+  <link rel="stylesheet" href="../../Css/style.css?v=20261211c">
   <link rel="stylesheet" href="../../Css/responsivo.css">
-  <link rel="stylesheet" href="../../Css/rodape-caixa.css?v=10">
-  <link rel="stylesheet" href="../projeto.css">
+  <link rel="stylesheet" href="../../Css/rodape-caixa.css?v=13">
+  <link rel="stylesheet" href="../../Css/botoes.css?v=3">
+  <style>.proj-cta{display:flex;width:100%;justify-content:space-between;margin-top:2rem}</style>
+  <link rel="stylesheet" href="../projeto.css?v=20261211b">
   <link rel="icon" href="../../Imagens/Logo/favicon.png" type="image/png">
 
   <!-- Microsoft Clarity (09/09/2026): gravação de sessão e mapa de calor, pra
@@ -30,6 +32,8 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "yfhu4c31se");
   </script>
+  <!-- sem JS o AOS deixaria o conteúdo invisível -->
+  <noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
   <a href="/#projetos" class="btn-back" id="btnBack" aria-label="Voltar"><i class="fa-solid fa-arrow-left"></i></a>
@@ -38,23 +42,14 @@
       <a href="../../" class="navbar__logo"><img src="../../Imagens/Logo/Logo Branca - Svg.svg" alt="Gaia Soluções Ambientais" class="navbar__logo-img"></a>
       <nav class="navbar__nav">
         <ul class="navbar__links">
-          <li class="navbar__item navbar__item--dropdown">
-            <button class="navbar__link navbar__link--dropdown" aria-expanded="false" aria-haspopup="true">Serviços <i class="fa-solid fa-chevron-down navbar__chevron"></i></button>
-            <ul class="navbar__dropdown" role="menu">
-              <li><a href="https://wa.me/5565999281805" class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Cadastro Ambiental Rural</a></li>
-              <li><a href="https://wa.me/5565999281805" class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Licenciamento Ambiental</a></li>
-              <li><a href="https://wa.me/5565999281805" class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Laudo de Fitofisionomias</a></li>
-              <li><a href="https://wa.me/5565999281805" class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Laudo de Hidrografia</a></li>
-              <li><a href="https://wa.me/5565999281805" class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Plantio de Eucalipto</a></li>
-              <li><a href="https://wa.me/5565999281805" class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Consultoria Ambiental</a></li>
-            </ul>
-          </li>
+          <li class="navbar__item"><a href="/#sobre" class="navbar__link">Sobre nós</a></li>
+          <li class="navbar__item"><a href="/servicos/" class="navbar__link">Serviços</a></li>
           <li class="navbar__item"><a href="/projetos/" class="navbar__link">Projetos</a></li>
           <li class="navbar__item"><a href="../../#contato" class="navbar__link">Contato</a></li>
         </ul>
       </nav>
       <div class="navbar__actions">
-        <a href="https://wa.me/5565999281805" class="btn btn--primary navbar__cta" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+        <a href="https://wa.me/5565999281805" class="navbar__cta botao botao--claro" target="_blank" rel="noopener noreferrer"><span>Falar no WhatsApp</span><span class="botao__icone" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span></a>
         <button class="navbar__mobile-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
       </div>
     </div>
@@ -62,14 +57,18 @@
   <div class="mobile-menu" id="mobileMenu" aria-hidden="true" role="dialog">
     <div class="mobile-menu__header">
       <img src="../../Imagens/Logo/Logo Branca - Svg.svg" alt="Gaia" class="mobile-menu__logo">
-      <button class="mobile-menu__close" id="closeBtn"><i class="fa-solid fa-xmark"></i></button>
+      <button class="mobile-menu__close" id="closeBtn" aria-label="Fechar menu"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <nav class="mobile-menu__nav"><ul class="mobile-menu__links">
-      <li><a href="../../" class="mobile-menu__link">Início</a></li>
-      <li><a href="/projetos/" class="mobile-menu__link">Projetos</a></li>
-      <li><a href="../../#contato" class="mobile-menu__link">Contato</a></li>
-    </ul></nav>
-    <div class="mobile-menu__footer"><a href="https://wa.me/5565999281805" class="btn btn--primary mobile-menu__cta" target="_blank">Falar no WhatsApp</a></div>
+    <nav class="mobile-menu__nav">
+      <ul class="mobile-menu__links">
+        <li><a href="/" class="mobile-menu__link">Início</a></li>
+        <li><a href="/#sobre" class="mobile-menu__link">Sobre nós</a></li>
+        <li><a href="/servicos/" class="mobile-menu__link">Serviços</a></li>
+        <li><a href="/projetos/" class="mobile-menu__link">Projetos</a></li>
+        <li><a href="../../#contato" class="mobile-menu__link">Contato</a></li>
+      </ul>
+    </nav>
+    <div class="mobile-menu__footer"><a href="https://wa.me/5565999281805" class="mobile-menu__cta botao botao--claro" target="_blank" rel="noopener noreferrer"><span>Falar no WhatsApp</span><span class="botao__icone" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span></a></div>
   </div>
   <div class="overlay" id="overlay" aria-hidden="true"></div>
 
@@ -89,7 +88,7 @@
       <div class="container proj-content__grid">
         <div class="proj-content__main" data-aos="fade-right">
           <h2>Sobre o Projeto</h2>
-          <p>A Gaia Soluções Ambientais elaborou e executou o Projeto de Recuperação de Áreas Degradadas (PRAD) em propriedade rural no Mato Grosso. O trabalho foi conduzido em conformidade com o Código Florestal Brasileiro e as normativas estaduais, visando restabelecer as funções ecológicas da área e garantir a regularidade ambiental do produtor.</p>
+          <p>A Gaia Soluções Ambientais elaborou e executou o Projeto de Recuperação de Áreas Degradadas (PRAD) em propriedade rural em Mato Grosso. O trabalho foi conduzido em conformidade com o Código Florestal Brasileiro e as normativas estaduais, visando restabelecer as funções ecológicas da área e garantir a regularidade ambiental do produtor.</p>
           <p>O PRAD contemplou o diagnóstico detalhado da degradação, o planejamento das intervenções e a seleção de espécies nativas adequadas para a recomposição da cobertura vegetal, respeitando as características pedológicas e hidrológicas da propriedade.</p>
 
           <h2>Etapas Executadas</h2>
@@ -113,9 +112,7 @@
               <li><span class="proj-aside-card__label">Serviço</span><span class="proj-aside-card__val">Recuperação de Áreas Degradadas</span></li>
             </ul>
             <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vi%20o%20projeto%20de%20PRAD%20e%20gostaria%20de%20um%20or%C3%A7amento."
-               class="btn btn--primary" style="width:100%;justify-content:center;margin-top:2rem;" target="_blank" rel="noopener noreferrer">
-              Quero um projeto similar
-            </a>
+               class="botao botao--escuro proj-cta" target="_blank" rel="noopener noreferrer"><span>Quero um projeto similar</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
           </div>
         </aside>
       </div>
@@ -129,7 +126,7 @@
           <a href="../laudo-hidrografia/" class="proj-card"><img class="proj-card__img" src="../../Imagens/Imagens Fornecidas/Laudo de hidrografias.JPG" alt="Laudo de Hidrografia" loading="lazy"><div class="proj-card__overlay"></div><span class="proj-card__arrow"><i class="fa-solid fa-arrow-up-right"></i></span><div class="proj-card__body"><span class="proj-card__badge"><i class="fa-solid fa-water"></i>Hidrografia</span><h3 class="proj-card__name">Laudo de Hidrografia</h3><span class="proj-card__loc"><i class="fa-solid fa-location-dot"></i>Mato Grosso</span></div></a>
           <a href="../declaracao-limpeza-pastagens/" class="proj-card"><img class="proj-card__img" src="../../Imagens/Imagens Fornecidas/Declaração de Limpeza de Pastagens.JPG" alt="Declaração de Limpeza de Pastagens" loading="lazy"><div class="proj-card__overlay"></div><span class="proj-card__arrow"><i class="fa-solid fa-arrow-up-right"></i></span><div class="proj-card__body"><span class="proj-card__badge"><i class="fa-solid fa-file-lines"></i>Regularização</span><h3 class="proj-card__name">Declaração de Limpeza de Pastagens</h3><span class="proj-card__loc"><i class="fa-solid fa-location-dot"></i>Mato Grosso</span></div></a>
         </div>
-        <div style="text-align:center;margin-top:var(--space-2xl)"><a href="/projetos/" class="projetos__btn">Ver todos os projetos <i class="fa-solid fa-arrow-right"></i></a></div>
+        <div style="text-align:center;margin-top:var(--space-2xl)"><a href="/projetos/" class="projetos__btn botao botao--escuro"><span>Ver todos os projetos</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a></div>
       </div>
     </section>
   </main>
@@ -140,21 +137,22 @@
     <footer class="footer"><div class="footer__caixa">
     <div class="container footer__container">
       <div class="footer__brand"><img src="../../Imagens/Logo/Logo Branca - Svg.svg" alt="Gaia" class="footer__logo"><p class="footer__brand-desc">Consultoria ambiental para quem produz de verdade.</p></div>
-      <nav class="footer__nav"><div class="footer__col"><h4 class="footer__col-title">Contato</h4><ul class="footer__links"><li><a href="https://wa.me/5565999281805" class="footer__link" target="_blank"><i class="fa-brands fa-whatsapp"></i> (65) 99928-1805</a></li><li><a href="https://instagram.com/gaiasolucoesambientais" class="footer__link" target="_blank"><i class="fa-brands fa-instagram"></i> @gaiasolucoesambientais</a></li><li><a href="mailto:consultoria@ambientalgaia.com" class="footer__link"><i class="fa-regular fa-envelope"></i> consultoria@ambientalgaia.com</a></li></ul></div></nav>
-    <div class="footer__social"><a href="https://wa.me/5565999281805" class="footer__social-link" target="_blank"><i class="fa-brands fa-whatsapp"></i></a><a href="https://instagram.com/gaiasolucoesambientais" class="footer__social-link" target="_blank"><i class="fa-brands fa-instagram"></i></a><a href="https://facebook.com/gaiasolucoesambientais" class="footer__social-link" target="_blank"><i class="fa-brands fa-facebook"></i></a><a href="mailto:consultoria@ambientalgaia.com" class="footer__social-link"><i class="fa-regular fa-envelope"></i></a></div></div>
-    <div class="footer__bottom"><div class="container footer__bottom-container"><p class="footer__copy">© 2025 Gaia Soluções Ambientais.</p><a href="#" class="footer__topo">Voltar ao topo <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></div></div>
+      <nav class="footer__nav"><div class="footer__col"><h4 class="footer__col-title">Contato</h4><ul class="footer__links"><li><a href="https://wa.me/5565999281805" class="footer__link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> (65) 99928-1805</a></li><li><a href="https://instagram.com/gaiasolucoesambientais" class="footer__link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i> @gaiasolucoesambientais</a></li><li><a href="mailto:consultoria@ambientalgaia.com" class="footer__link"><i class="fa-regular fa-envelope"></i> consultoria@ambientalgaia.com</a></li></ul></div></nav>
+    <div class="footer__social"><a href="https://wa.me/5565999281805" class="footer__social-link" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a><a href="https://instagram.com/gaiasolucoesambientais" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a><a href="https://facebook.com/gaiasolucoesambientais" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i></a><a href="mailto:consultoria@ambientalgaia.com" class="footer__social-link" aria-label="E-mail"><i class="fa-regular fa-envelope"></i></a></div></div>
+    <div class="footer__bottom"><div class="container footer__bottom-container"><p class="footer__copy">© 2026 Gaia Soluções Ambientais.</p><a href="#" class="footer__topo">Voltar ao topo <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></div></div>
   </div></footer>
   </div>
 
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script src="../../Js/menu.js"></script>
+  <script src="../../Js/menu.js?v=2"></script>
   <script>
-    AOS.init({duration:800,easing:'ease-out',once:true,offset:60});
+    if (window.AOS) AOS.init({duration:800,easing:'ease-out',once:true,offset:60}); else document.querySelectorAll('[data-aos]').forEach((e) => e.removeAttribute('data-aos'));
     const navbar=document.getElementById('navbar');
-    window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>80),{passive:true});
+    window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>80),{passive:true}); navbar.classList.toggle('scrolled', window.scrollY > 80);
     const di=document.querySelector('.navbar__item--dropdown'),db=document.querySelector('.navbar__link--dropdown');
     if(db){db.addEventListener('click',()=>{const o=di.classList.toggle('open');db.setAttribute('aria-expanded',String(o));});document.addEventListener('click',e=>{if(!di.contains(e.target)){di.classList.remove('open');db.setAttribute('aria-expanded','false');}});}
   </script>
 <script>var back=function(e){if(history.length>1){e.preventDefault();history.back();}};[".proj-hero__back","#btnBack"].forEach(function(s){var el=document.querySelector(s);if(el)el.addEventListener("click",back);});</script>
+  <script src="../../Js/nav-pilula.js?v=11"></script>
 </body>
 </html>

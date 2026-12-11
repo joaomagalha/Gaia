@@ -13,7 +13,10 @@
 !/Videos/hero-drone-4k.mp4
 !/Videos/hero-drone-mobile.mp4
 /Imagens/Svg/
-/Imagens/Texturas/
+/Imagens/Texturas/*
+# usados no site (Projetos, Depoimentos): precisam subir
+!/Imagens/Texturas/curvas-de-nivel.svg
+!/Imagens/Texturas/relevo-relatos.svg
 /Imagens/Undraw/
 /Imagens/Logo/logoGaiaVetorDegrade.svg
 /Imagens/Logo/Logo Branca - Gaia 1.svg

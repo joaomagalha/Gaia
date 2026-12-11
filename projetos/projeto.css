@@ -33,6 +33,13 @@
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
+/* tablet e celular: desce pro canto (no meio da tela cobria o título e o
+   texto), igual ao de Serviços (11/12/2026) */
+@media (max-width: 1023px) {
+  .btn-back { top: auto; bottom: 2rem; transform: none; }
+  .btn-back:hover { transform: none; }
+}
+
 @media (max-width: 767px) {
   .btn-back {
     left: 1rem;
@@ -128,13 +135,13 @@
 
 .proj-content__grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr); /* sem minmax o texto vazava em 320 px */
   gap: var(--space-4xl);
 }
 
 @media (min-width: 1024px) {
   .proj-content__grid {
-    grid-template-columns: 1fr 34rem;
+    grid-template-columns: minmax(0, 1fr) 34rem;
     align-items: start;
   }
 }

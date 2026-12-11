@@ -26,3 +26,11 @@ overlay.addEventListener('click', closeMenu);
 document.querySelectorAll('.mobile-menu__link, .mobile-menu__sublink').forEach(link => {
   link.addEventListener('click', closeMenu);
 });
+
+// Esc fecha o menu e devolve o foco ao botão (11/12/2026)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mobileMenu.classList.contains('active')) {
+    closeMenu();
+    menuBtn.focus();
+  }
+});

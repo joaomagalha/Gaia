@@ -59,8 +59,15 @@
     let marco = performance.now();
     function pausa(nome) {
       const agora = performance.now();
-      tempos.push([nome, Math.round(agora - marco)]);
+      tempos.push([nome, Math.round(agora - marco), Math.round(agora)]);
       return new Promise((r) => setTimeout(() => { marco = performance.now(); r(); }, 0));
+    }
+    // Dentro de laço comprido: devolve a vez ao navegador a cada ~30 ms de conta
+    // (11/12/2026: o relevo fazia ~0,45 s seguidos num computador mais lento)
+    let ultimaFolga = performance.now();
+    function folga() {
+      if (performance.now() - ultimaFolga < 30) return null;
+      return new Promise((r) => setTimeout(() => { ultimaFolga = performance.now(); r(); }, 0));
     }
     // ---------- Renderer ----------
     let renderer;
@@ -91,8 +98,17 @@
     const comAssets = location.protocol !== 'file:';
     const tempo = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(null), ms))]);
     const texLoader = new THREE.TextureLoader();
+    // 11/12/2026: com createImageBitmap a foto da textura é decodificada fora
+    // do fio principal (o <img> do TextureLoader decodificava ~0,3 s de uma vez
+    // no 1º quadro). flipY na própria decodificação = mesma orientação de antes.
+    const bitmapLoader = typeof createImageBitmap === 'function'
+      ? new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' })
+      : null;
+    const carregarTex = (url) => (bitmapLoader
+      ? bitmapLoader.loadAsync(url).then((bmp) => { const t = new THREE.Texture(bmp); t.flipY = false; t.needsUpdate = true; return t; })
+      : texLoader.loadAsync(url));
     const tex = (nome, ehCor) => (comAssets
-      ? tempo(texLoader.loadAsync(BASE + nome).then((t) => {
+      ? tempo(carregarTex(BASE + nome).then((t) => {
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
         t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         if (ehCor) t.colorSpace = THREE.SRGBColorSpace;
@@ -237,6 +253,7 @@
     const mistura = new Float32Array(pos.count); // 0 = capim, 1 = terra batida
     const tmp = new THREE.Color();
     for (let i = 0; i < pos.count; i++) {
+      if ((i & 511) === 0) { const f = folga(); if (f) await f; }
       const x = pos.getX(i), z = pos.getZ(i);
       const h = altura(x, z);
       pos.setY(i, h);
@@ -264,6 +281,7 @@
     topoGeo.setAttribute('color', new THREE.BufferAttribute(cores, 3));
     topoGeo.setAttribute('mistura', new THREE.BufferAttribute(mistura, 1));
     topoGeo.computeVertexNormals();
+    await pausa('Relevo: malha');
     if (gramaCor) gramaCor.repeat.set(6, 6);
     if (gramaNormal) gramaNormal.repeat.set(6, 6);
     const matTopo = new THREE.MeshStandardMaterial({
@@ -347,6 +365,7 @@
     saia(lado((s) => [s, MEIO, s]));
     saia(lado((s) => [-MEIO, s, s]));
     saia(lado((s) => [MEIO, s, s]));
+    await pausa('Relevo: laterais');
     const fundo = new THREE.Mesh(new THREE.PlaneGeometry(TAM, TAM), new THREE.MeshStandardMaterial({ color: 0x2b231c, roughness: 1 }));
     fundo.rotation.x = Math.PI / 2;
     fundo.position.y = BASE_Y;
@@ -1232,20 +1251,8 @@
     ];
     // Aproximação da câmera por etapa (1 = enquadra a maquete toda; menor = mais perto)
     const ZOOMS = [1.1, 1.0, 0.92, 0.9, 0.9, 0.96, 1.05].map((z) => (mobile ? Math.max(z, 0.96) : z));
-    // Botão "Ver tudo": desliga o zoom e mostra a maquete inteira; "Aproximar" volta
-    let vistaGeral = false;
-    const botaoZoom = document.createElement('button');
-    botaoZoom.type = 'button';
-    botaoZoom.className = 'servicos__zoom';
-    botaoZoom.setAttribute('aria-pressed', 'false');
-    botaoZoom.innerHTML = '<i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i><span>Ver tudo</span>';
-    botaoZoom.addEventListener('click', () => {
-      vistaGeral = !vistaGeral;
-      botaoZoom.setAttribute('aria-pressed', String(vistaGeral));
-      botaoZoom.querySelector('span').textContent = vistaGeral ? 'Aproximar' : 'Ver tudo';
-      botaoZoom.querySelector('i').className = 'fa-solid ' + (vistaGeral ? 'fa-magnifying-glass-plus' : 'fa-magnifying-glass-minus');
-    });
-    alvo.closest('.servicos__mapa').appendChild(botaoZoom);
+    // Sem botão de zoom (10/12/2026, João): a câmera só segue o scroll e o arrastar
+    const vistaGeral = false;
     const ELEV = THREE.MathUtils.degToRad(33);
     let ang = 0.75, elev = ELEV, raio = 40, orbita = 0;
     let ativa = 0;
@@ -1567,9 +1574,18 @@
     // Compila os shaders um objeto por vez, com pausa entre eles: o primeiro
     // render compilaria tudo de uma vez e congelava a página por ~0,6 s.
     await pausa('compilar');
-    for (const obj of cena.children.slice()) {
-      try { renderer.compile(obj, camera, cena); } catch (e) { /* compila no 1º quadro */ }
-      await pausa('shader');
+    // 11/12/2026: compileAsync deixa a placa compilar em paralelo e só segue
+    // quando os shaders estão prontos, sem travar a página (o compile() antigo
+    // só "pedia" a compilação: a espera caía no 1º quadro visível, ~1 s de
+    // travada no meio da rolagem num computador mais lento)
+    if (renderer.compileAsync) {
+      try { await renderer.compileAsync(cena, camera); } catch (e) { /* compila no 1º quadro */ }
+      await pausa('shaders');
+    } else {
+      for (const obj of cena.children.slice()) {
+        try { renderer.compile(obj, camera, cena); } catch (e) { /* compila no 1º quadro */ }
+        await pausa('shader');
+      }
     }
     // Sobe as texturas pra GPU uma por vez
     for (const t of [gramaCor, gramaNormal, soloCor, soloNormal]) {
@@ -1577,7 +1593,13 @@
     }
     // Primeiro quadro (o mais caro: sombra, links de shader) já na carga,
     // enquanto a pessoa ainda está no topo, e não no meio da rolagem
+    // Desenha tudo, até o que está fora do enquadramento inicial (a câmera da
+    // carga não vê a maquete inteira): sombra e shaders ficam prontos agora
+    const cortados = [];
+    cena.traverse((o) => { if (o.frustumCulled) { o.frustumCulled = false; cortados.push(o); } });
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(cena, camera);
+    cortados.forEach((o) => { o.frustumCulled = true; });
     await pausa('primeiro quadro');
     // E o primeiro quadro com os efeitos de foto: compila AO e desfoque agora,
     // e não no quadro em que a maquete aparece (travava ~230 ms ao rolar)

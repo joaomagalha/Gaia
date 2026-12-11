@@ -6,8 +6,8 @@
   .testimonials__grid--leque {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: 0;
+    align-items: stretch;
+    gap: var(--space-md);
     padding: var(--space-3xl) 0 var(--space-4xl);
   }
 
@@ -15,35 +15,108 @@
     --giro: 0deg;
     flex: 1 1 0;
     min-width: 0;
-    max-width: 48rem;
-    min-height: 38rem;
-    padding: var(--space-2xl) var(--space-2xl) var(--space-xl);
-    margin-inline: -3.2rem;
+    max-width: 40rem;
+    min-height: 0;
+    padding: var(--space-xl);
+    margin-inline: 0;
     border-radius: var(--radius-lg);
     background: var(--color-white);
-    box-shadow: 0 2.4rem 3.2rem rgba(18, 22, 15, 0.10);
+    border: 1px solid rgba(46, 50, 36, 0.06);
+    box-shadow: 0 1px 1px rgba(18, 22, 15, 0.03), 0 0.8rem 2.4rem -0.8rem rgba(18, 22, 15, 0.08), 0 2.4rem 4.8rem -1.6rem rgba(18, 22, 15, 0.08);
     transform: rotate(var(--giro));
     transform-origin: 50% 90%;
     transition: transform .5s cubic-bezier(.22, 1, .36, 1), box-shadow .5s, border-color .3s;
   }
 
-  .testimonials__grid--leque .testimonial-card:nth-child(1) { --giro: -8deg; z-index: 1; }
-  .testimonials__grid--leque .testimonial-card:nth-child(2) { --giro: -4deg;  z-index: 2; }
-  .testimonials__grid--leque .testimonial-card:nth-child(3) { --giro: 0deg;   z-index: 3; }
+  /* retos, lado a lado (11/12/2026, João aprovou: substitui o leque girado de 09/12) */
+
+
 
   .testimonials__grid--leque .testimonial-card:hover {
-    transform: rotate(0deg) translateY(-1.6rem);
-    box-shadow: 0 3.2rem 4.8rem rgba(18, 22, 15, 0.18);
+    transform: translateY(-0.6rem);
+    border-color: rgba(46, 50, 36, 0.1);
+    box-shadow: 0 1px 2px rgba(18, 22, 15, 0.04), 0 2.4rem 4.8rem rgba(18, 22, 15, 0.12);
     z-index: 5;
   }
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .testimonials__grid--leque .testimonial-card { min-height: 38rem; margin-inline: -1.2rem; }
+  .testimonials__grid--leque .testimonial-card { margin-inline: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .testimonials__grid--leque .testimonial-card { transition: none; }
+}
+
+/* Refino dos cartões (11/12/2026, João: "cards muito grandes, quero mais
+   profissional e refinado"): sem as aspas gigantes, estrelas pequenas,
+   citação em corpo com cor mais firme, assinatura compacta. Tudo por token. */
+.testimonial-card { gap: var(--space-md); padding: var(--space-lg); }
+.testimonial-card { isolation: isolate; }
+
+/* curvas de nível bem suaves no fundo (11/12/2026, João: "essas mesmas linhas,
+   muito mais suaves e refinadas"), as mesmas da seção de Projetos; cada cartão
+   mostra um pedaço diferente do mapa e some em direção ao texto. */
+.testimonial-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  font-size: 0;
+  background: url("../Imagens/Texturas/curvas-de-nivel.svg") 0% 0% / 160% auto no-repeat;
+  opacity: 0.12;
+  -webkit-mask-image: radial-gradient(110% 90% at 100% 0%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(110% 90% at 100% 0%, #000 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.testimonial-card:nth-child(2)::before { background-position: 55% 40%; }
+.testimonial-card:nth-child(3)::before { background-position: 100% 80%; }
+
+.testimonial-card__stars {
+  gap: 0.2rem;
+  font-size: var(--text-detalhe);
+  color: var(--color-mid);
+  opacity: 0.85;
+}
+
+.testimonial-card__quote {
+  flex: 0 1 auto;
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-forest);
+  text-wrap: pretty;
+}
+
+.testimonial-card__footer {
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding-top: var(--space-md);
+  border-top: 0;
+}
+
+.testimonial-card__avatar {
+  width: 3.6rem;
+  height: 3.6rem;
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+  border: 0;
+  background: rgba(93, 102, 64, 0.1);
+  color: var(--color-mid);
+}
+
+.testimonial-card__cite { gap: 0.2rem; }
+
+.testimonial-card__cite strong {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-forest);
+}
+
+.testimonial-card__cite span {
+  font-size: var(--text-label);
+  color: var(--color-mist);
 }
 
 /* Chamada pra avaliar no Google (substitui as métricas e o botão de baixo) */

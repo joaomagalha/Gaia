@@ -1,4 +1,6 @@
 :root {
+  /* altura de seção da home: a tela inteira, como a hero (10/12/2026) */
+  --secao-altura: 100vh;
   /* GREENS */
   --color-forest:  #1E2518;
   --color-deep:    #2E3224;
@@ -32,6 +34,7 @@
   --text-sm:   1.3rem;
   --text-btn:  1.5rem;
   --text-label: 1.2rem; /* rótulo pequeno em caixa alta (rodapé da hero) */
+  --text-detalhe: 1.1rem; /* bullet de vidro dos cards (categoria/sigla), só um detalhe; 10/12/2026 */
 
   /* FONT WEIGHTS */
   --weight-light:    300;
@@ -77,8 +80,19 @@
   --shadow-md: 0 4px 12px rgba(30, 37, 24, 0.10), 0 2px 4px rgba(30, 37, 24, 0.06);
   --shadow-lg: 0 10px 24px rgba(30, 37, 24, 0.12), 0 4px 6px rgba(30, 37, 24, 0.06);
 
+  /* MOVIMENTO (11/12/2026, refino das animações): duas curvas só no site todo.
+     --ease-saida: entra rápido e assenta devagar (revelar, hover, cor).
+     --ease-movimento: sai e chega devagar (algo que viaja: mapa, painel). */
+  --ease-saida:     cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-movimento: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-revelar: 1s;
+
   /* TRANSITIONS */
-  --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
+  --transition-fast: 200ms var(--ease-saida);
+  --transition-base: 350ms var(--ease-saida);
+  --transition-slow: 600ms var(--ease-saida);
+}
+
+@supports (height: 100dvh) {
+  :root { --secao-altura: 100dvh; }
 }

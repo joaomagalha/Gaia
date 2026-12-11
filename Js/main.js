@@ -8,25 +8,15 @@ if (heroVideo) {
 }
 
 
-// Hero leve (09/12/2026): as fotos de dia e de pôr do sol só aparecem aos
-// 5,5 s e 12,5 s, então só baixam depois que a página abriu. Antes as 3 vinham
-// juntas na abertura (até 2,4 MB em tela retina).
-function carregarFotosHero() {
-  document.querySelectorAll('.hero__video[data-srcset]').forEach((img) => {
-    img.srcset = img.dataset.srcset;
-    img.src = img.dataset.src;
-    img.removeAttribute('data-srcset');
-  });
-}
-if (document.readyState === 'complete') carregarFotosHero();
-else window.addEventListener('load', carregarFotosHero, { once: true });
-
 // AOS
-AOS.init({
-  duration: 800,
-  easing: 'ease-out',
+// a home não carrega mais o AOS (entrada própria em Js/revelar.js, 11/12/2026)
+if (window.AOS) AOS.init({
+  // refino 11/12/2026: entrada mais longa e macia; a distância (24 px em vez
+  // de 100) e a curva ficam no Css/movimento.css
+  duration: 1000,
+  easing: 'ease-out-quart',
   once: true,
-  offset: 60,
+  offset: 80,
 });
 
 // Navbar: transparente → sólido ao rolar

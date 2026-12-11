@@ -1,0 +1,770 @@
+/* ===================================================================
+   Depoimentos como "relatos de campo" (11/12/2026, João: "bem mais
+   criativa e profissional, que combine com a Gaia").
+   Um relato por vez à esquerda; à direita, uma carta topográfica de
+   Mato Grosso com a grade real de latitude e longitude e um marcador
+   no lugar de onde veio o relato. Troca sozinha (8 s, com barra de
+   progresso), para no hover/foco e quando sai da tela.
+   Tipografia só por token (regra 14). Prefixo próprio: relatos__.
+   Substitui o Css/depoimentos-leque.css (backup no scratchpad).
+   =================================================================== */
+
+/* ---------- Cabeça: título à esquerda, avaliação no Google à direita ---------- */
+.relatos__cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-lg) var(--space-2xl);
+  margin-bottom: var(--space-2xl);
+}
+
+.relatos__titulo .overline {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: var(--espaco-titulo-subtitulo, 1.6rem);
+  color: var(--color-mid);
+}
+
+/* sem o fio antes do rótulo (11/12/2026, João: parecia travessão; vale pro site todo) */
+
+.relatos__titulo h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-snug);
+  color: var(--color-forest);
+}
+
+.relatos__avaliar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.relatos__avaliar-texto {
+  max-width: 24ch;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+  color: var(--color-mist);
+  text-align: right;
+}
+
+/* ---------- O painel ---------- */
+.relatos {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  border-radius: var(--radius-lg);
+  background: var(--color-stone);
+  border: 1px solid rgba(46, 50, 36, 0.06);
+  overflow: hidden;
+  /* ocupa o que sobra da tela abaixo do título (seção = altura da hero) */
+  min-height: clamp(40rem, calc(100svh - 36rem), 60rem);
+}
+
+.relatos__texto {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-2xl);
+  padding: var(--space-3xl) var(--space-3xl) var(--space-xl);
+}
+
+/* os relatos ficam empilhados na mesma célula: a altura é a do maior */
+.relatos__lista { display: grid; }
+
+.relatos__item {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  opacity: 0;
+  transform: translateY(1.2rem);
+  visibility: hidden;
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.6s;
+}
+
+/* o JS tira o hidden de todos pra poder animar; sem JS só o primeiro aparece */
+.relatos__item[hidden] { display: none; }
+
+.relatos__item.is-ativo {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition-delay: 0.15s, 0.15s, 0s;
+}
+
+/* bullet de serviço: o mesmo detalhe dos cards de Projetos, no tom claro */
+.relatos__servico {
+  display: inline-flex;
+  padding: 0.3rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-detalhe);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-mid);
+  background: rgba(93, 102, 64, 0.08);
+}
+
+.relatos__citacao p {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-tight);
+  color: var(--color-forest);
+  text-wrap: pretty;
+  max-width: 30ch;
+}
+
+.relatos__autor {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.relatos__avatar {
+  width: 4rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+  color: var(--color-stone);
+  background: var(--color-mid);
+}
+
+.relatos__cite {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-style: normal;
+}
+
+.relatos__cite strong {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-forest);
+}
+
+.relatos__cite span {
+  font-size: var(--text-label);
+  color: var(--color-mist);
+}
+
+/* ---------- Abas com barra de progresso + setas ---------- */
+.relatos__controles {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.relatos__abas {
+  display: flex;
+  gap: var(--space-md);
+  flex: 1 1 auto;
+  max-width: 42rem;
+}
+
+.relatos__aba {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.relatos__aba-barra {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(46, 50, 36, 0.12);
+  overflow: hidden;
+}
+
+.relatos__aba-barra i {
+  position: absolute;
+  inset: 0;
+  background: var(--color-mid);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.relatos__aba.is-visto .relatos__aba-barra i { transform: scaleX(1); opacity: 0.35; }
+
+.relatos__aba.is-ativo .relatos__aba-barra i {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* com o JS rodando, a barra da aba ativa enche em 8 s e passa pra próxima */
+.relatos.is-auto .relatos__aba.is-ativo .relatos__aba-barra i {
+  animation: relatos-encher 8s linear forwards;
+}
+
+.relatos.is-pausado .relatos__aba.is-ativo .relatos__aba-barra i {
+  animation-play-state: paused;
+}
+
+@keyframes relatos-encher {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+.relatos__aba-nome {
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  color: var(--color-mist);
+  transition: color var(--transition-base);
+}
+
+.relatos__aba.is-ativo .relatos__aba-nome,
+.relatos__aba:hover .relatos__aba-nome { color: var(--color-forest); }
+
+.relatos__aba:focus-visible {
+  outline: 2px solid var(--color-mid);
+  outline-offset: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.relatos__setas {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.relatos__seta {
+  width: 4rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: rgba(46, 50, 36, 0.06);
+  color: var(--color-forest);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: background var(--transition-base), transform var(--transition-base);
+}
+
+.relatos__seta:hover { background: rgba(46, 50, 36, 0.12); }
+.relatos__seta:active { transform: scale(0.94); }
+.relatos__seta:focus-visible { outline: 2px solid var(--color-mid); outline-offset: 3px; }
+
+/* ---------- A carta topográfica ---------- */
+.relatos__carta {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-sand);
+  overflow: hidden;
+}
+
+/* curvas de nível + grade de 2 em 2 graus (8 graus na altura, 6 na largura) */
+.relatos__carta::before,
+.relatos__carta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.relatos__carta::before {
+  background: url("../Imagens/Texturas/curvas-de-nivel.svg") 60% 40% / cover no-repeat;
+  opacity: 0.18;
+}
+
+.relatos__carta::after {
+  /* as linhas caem em 10°S, 12°S... e 58°W, 56°W, 54°W */
+  background-image:
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14)),
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14)),
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14)),
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14)),
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14)),
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14)),
+    linear-gradient(rgba(46, 50, 36, 0.14), rgba(46, 50, 36, 0.14));
+  background-repeat: no-repeat;
+  background-size: 100% 1px, 100% 1px, 100% 1px, 100% 1px, 1px 100%, 1px 100%, 1px 100%;
+  background-position: 0 18.75%, 0 43.75%, 0 68.75%, 0 93.75%, 16.67% 0, 50% 0, 83.33% 0;
+}
+
+.relatos__grau {
+  position: absolute;
+  font-size: var(--text-detalhe);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.06em;
+  color: rgba(46, 50, 36, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.relatos__grau--lat { left: var(--space-sm); top: var(--y); transform: translateY(-130%); }
+.relatos__grau--lon { top: var(--space-sm); left: var(--x); transform: translateX(0.6rem); }
+
+.relatos__norte {
+  position: absolute;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  width: 3.2rem;
+  height: 3.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(46, 50, 36, 0.2);
+  font-size: var(--text-detalhe);
+  font-weight: var(--weight-semibold);
+  color: rgba(46, 50, 36, 0.6);
+}
+
+.relatos__norte::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 50%;
+  border: 0.4rem solid transparent;
+  border-bottom: 0.6rem solid rgba(46, 50, 36, 0.6);
+  border-top: 0;
+  transform: translateX(-50%);
+}
+
+/* rota tracejada ligando os lugares, na ordem dos relatos */
+.relatos__rota {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.relatos__rota polyline {
+  fill: none;
+  stroke: var(--color-mid);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.5;
+}
+
+.relatos__marcador {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 2.8rem;
+  height: 2.8rem;
+  margin: -1.4rem 0 0 -1.4rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.relatos__marcador::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--color-sage);
+  box-shadow: 0 0 0 0.4rem rgba(250, 248, 244, 0.9);
+  transition: background var(--transition-base), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.relatos__marcador:hover::before { background: var(--color-mid); }
+
+.relatos__marcador.is-ativo::before {
+  background: var(--color-deep);
+  transform: scale(1.3);
+}
+
+/* anel que pulsa no lugar do relato ativo */
+.relatos__marcador.is-ativo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-deep);
+  animation: relatos-pulso 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes relatos-pulso {
+  from { transform: scale(0.5); opacity: 0.8; }
+  to   { transform: scale(2.4); opacity: 0; }
+}
+
+/* etiqueta de vidro: lugar, coordenada e resultado */
+.relatos__etiqueta {
+  position: absolute;
+  left: var(--x, 50%);
+  top: var(--y, 50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: max-content;
+  max-width: 24rem;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.62) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: 0 0.8rem 2.4rem -0.8rem rgba(18, 22, 15, 0.18);
+  /* fica ao lado do marcador; perto da borda de baixo, sobe (classe do JS) */
+  transform: translate(2.4rem, -50%);
+  transition: left 0.8s cubic-bezier(0.65, 0, 0.35, 1), top 0.8s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.4s;
+  pointer-events: none;
+}
+
+.relatos__etiqueta.is-trocando { opacity: 0; }
+
+.relatos__etiqueta-local {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-forest);
+}
+
+.relatos__etiqueta-coord {
+  font-size: var(--text-detalhe);
+  letter-spacing: 0.06em;
+  color: var(--color-mist);
+  font-variant-numeric: tabular-nums;
+}
+
+.relatos__etiqueta-resultado {
+  margin-top: var(--space-2xs);
+  padding-top: var(--space-2xs);
+  border-top: 1px solid rgba(46, 50, 36, 0.08);
+  font-size: var(--text-label);
+  color: var(--color-mid);
+}
+
+.relatos__etiqueta-resultado::before {
+  content: "\2713\00a0";
+  font-weight: var(--weight-semibold);
+}
+
+/* tela baixa (notebook 720 px): menos respiro dentro do painel */
+@media (min-width: 1024px) and (max-height: 800px) {
+  .relatos__texto { padding: var(--space-xl) var(--space-2xl) var(--space-lg); gap: var(--space-lg); }
+  .relatos__cabeca { margin-bottom: var(--space-lg); }
+}
+
+/* ---------- Tablet e celular: texto em cima, carta embaixo ---------- */
+@media (max-width: 1023px) {
+  .relatos { grid-template-columns: 1fr; min-height: 0; }
+  .relatos__texto { padding: var(--space-xl) var(--space-lg) var(--space-lg); gap: var(--space-xl); }
+  .relatos__carta { height: 30rem; }
+  .relatos__avaliar { flex-wrap: wrap; }
+  .relatos__avaliar-texto { text-align: left; }
+}
+
+@media (max-width: 767px) {
+  .relatos__cabeca { margin-bottom: var(--space-xl); }
+  .relatos__avaliar { flex-direction: column; align-items: flex-start; gap: var(--space-sm); }
+  .relatos__setas { display: none; }
+  .relatos__abas { max-width: none; }
+  .relatos__carta { height: 26rem; }
+  /* carta estreita: a etiqueta fica parada no canto esquerdo (os marcadores
+     estão todos no meio), em vez de seguir o marcador e sair pela borda */
+  .relatos__etiqueta {
+    left: var(--space-sm);
+    top: auto;
+    bottom: var(--space-sm);
+    max-width: 13rem;
+    transform: none !important;
+    transition: opacity 0.4s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relatos__item,
+  .relatos__etiqueta { transition: none; }
+  .relatos__marcador.is-ativo::after { animation: none; }
+}
+
+/* ===================================================================
+   Refino "menos é mais" (11/12/2026, João: "mais profissional e clean,
+   muita coisa"): sai a pílula do serviço, o avatar, os nomes nas abas e o
+   fundo das setas. Fica: rótulo em texto, citação, assinatura com um fio,
+   três traços de progresso e um contador.
+   =================================================================== */
+.relatos__item { gap: var(--space-xl); }
+
+.relatos__servico {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: var(--color-sage);
+}
+
+.relatos__autor { gap: var(--space-md); }
+
+.relatos__autor::before {
+  content: "";
+  width: 2.4rem;
+  height: 1px;
+  background: rgba(46, 50, 36, 0.3);
+}
+
+.relatos__cite {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-xs);
+}
+
+.relatos__cite span { font-size: var(--text-sm); }
+
+.relatos__abas {
+  gap: var(--space-xs);
+  flex: 0 0 auto;
+}
+
+.relatos__aba {
+  flex: 0 0 auto;
+  width: 3.2rem;
+  padding: var(--space-sm) 0;
+}
+
+.relatos__aba-barra { height: 2px; }
+
+.relatos__setas { align-items: center; gap: var(--space-2xs); }
+
+.relatos__contador {
+  margin-right: var(--space-sm);
+  font-size: var(--text-label);
+  letter-spacing: 0.06em;
+  color: var(--color-mist);
+  font-variant-numeric: tabular-nums;
+}
+
+.relatos__contador b { font-weight: var(--weight-medium); color: var(--color-forest); }
+
+.relatos__seta {
+  width: 3.6rem;
+  height: 3.6rem;
+  background: transparent;
+  color: var(--color-mist);
+}
+
+.relatos__seta:hover { background: rgba(46, 50, 36, 0.06); color: var(--color-forest); }
+
+@media (max-width: 767px) {
+  .relatos__setas { display: flex; }
+  .relatos__seta { display: none; }
+  .relatos__contador { margin-right: 0; }
+}
+
+/* ===================================================================
+   Carta limpa (11/12/2026, João: "tire os travessões" + "lado direito
+   mais clean e bonito"): sem o fio antes do nome (parecia travessão),
+   sem rota tracejada, sem grade, graus e rosa dos ventos. Fica só o
+   relevo bem suave, os três pontos e a etiqueta.
+   =================================================================== */
+.relatos__autor::before { content: none; }
+
+.relatos__rota,
+.relatos__grau,
+.relatos__norte,
+.relatos__carta::after { display: none; }
+
+.relatos__carta::before {
+  opacity: 0.14;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 45%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(120% 90% at 50% 45%, #000 30%, transparent 100%);
+}
+
+.relatos__marcador::before {
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--color-sage);
+  box-shadow: 0 0 0 0.3rem rgba(250, 248, 244, 0.85);
+}
+
+.relatos__marcador.is-ativo::before {
+  background: var(--color-primary);
+  transform: scale(1.4);
+}
+
+.relatos__marcador.is-ativo::after { border-color: var(--color-primary); }
+
+.relatos__etiqueta {
+  gap: 0.3rem;
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 0.6rem 2rem -0.8rem rgba(18, 22, 15, 0.14);
+}
+
+.relatos__etiqueta-resultado {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.relatos__etiqueta-resultado::before { content: none; }
+
+/* ===================================================================
+   Carta em relevo (11/12/2026, João: "mais profissional, bonito e clean,
+   seja criativo"). Faixas de altitude nos verdes da Gaia
+   (Imagens/Texturas/relevo-relatos.svg, gerado por script), cada cliente
+   no alto de um morro. O mapa é maior que a carta e desliza até o lugar
+   do relato (Js/relatos.js); a etiqueta acompanha o ponto.
+   =================================================================== */
+.relatos__carta {
+  background: #F3EFE7;
+}
+
+.relatos__carta::before { display: none; }
+
+/* bordas esfumadas pro papel do painel: o relevo "nasce" do fundo */
+.relatos__carta::after {
+  display: block;
+  z-index: 1;
+  background:
+    linear-gradient(to right, var(--color-stone) 0%, rgba(250, 248, 244, 0) 14%),
+    radial-gradient(130% 110% at 55% 50%, rgba(250, 248, 244, 0) 55%, rgba(250, 248, 244, 0.55) 100%);
+  background-size: auto;
+  background-position: 0 0;
+}
+
+.relatos__mapa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 220%;
+  height: 220%;
+  background: url("../Imagens/Texturas/relevo-relatos.svg?v=2") center / 100% 100% no-repeat;
+  transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+  z-index: 0;
+}
+
+.relatos__marcadores { position: absolute; inset: 0; }
+
+.relatos__marcador::before {
+  width: 0.9rem;
+  height: 0.9rem;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 0.3rem rgba(255, 255, 255, 0.9), 0 0.4rem 1rem rgba(30, 37, 24, 0.25);
+  opacity: 0.55;
+}
+
+.relatos__marcador.is-ativo::before {
+  background: var(--color-deep);
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+.relatos__marcador.is-ativo::after { border-color: rgba(46, 50, 36, 0.6); }
+
+.relatos__etiqueta {
+  z-index: 2;
+  left: var(--ex, 40%);
+  top: var(--ey, 50%);
+  transform: translate(2.2rem, -50%);
+  transition: left 1.6s cubic-bezier(0.65, 0, 0.35, 1), top 1.6s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.45s ease;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 1rem 3rem -1.2rem rgba(30, 37, 24, 0.25);
+}
+
+.relatos__regiao {
+  position: absolute;
+  z-index: 2;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  font-size: var(--text-detalhe);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: rgba(46, 50, 36, 0.5);
+}
+
+@media (max-width: 767px) {
+  .relatos__carta::after {
+    background: radial-gradient(130% 110% at 55% 50%, rgba(250, 248, 244, 0) 55%, rgba(250, 248, 244, 0.55) 100%);
+  }
+  .relatos__regiao { right: var(--space-md); bottom: auto; top: var(--space-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relatos__mapa { transition: none; }
+}
+
+@media (max-width: 767px) {
+  .relatos__etiqueta {
+    left: var(--ex, 30%);
+    top: var(--ey, 50%);
+    bottom: auto;
+    max-width: 18rem;
+    transform: translate(1.8rem, -50%) !important;
+  }
+  .relatos__etiqueta-coord { display: none; }
+}
+
+/* ===================================================================
+   Refino geral do card (11/12/2026, João: "refine mais ainda").
+   Só acabamento: ritmo vertical, contraste do rótulo, aspa pendurada,
+   transição mais macia, contorno e etiqueta mais leves.
+   =================================================================== */
+.relatos {
+  border-color: rgba(46, 50, 36, 0.05);
+  box-shadow: 0 1px 2px rgba(30, 37, 24, 0.03);
+}
+
+/* citação e autor no meio da altura; controles presos embaixo */
+.relatos__texto { gap: var(--space-xl); }
+.relatos__lista { flex: 1 1 auto; align-items: center; }
+
+.relatos__item {
+  gap: var(--space-lg);
+  filter: blur(4px);
+  transition: opacity 0.7s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.7s ease, visibility 0s linear 0.7s;
+}
+
+.relatos__item.is-ativo {
+  filter: none;
+  transition-delay: 0.2s, 0.2s, 0.2s, 0s;
+}
+
+.relatos__servico { color: var(--color-mid); opacity: 0.8; }
+
+/* aspa de abertura pendurada fora da margem: o texto alinha pela letra */
+.relatos__citacao p {
+  text-indent: -0.42em;
+  max-width: 28ch;
+}
+
+.relatos__autor { margin-top: var(--space-2xs); }
+.relatos__cite strong { letter-spacing: 0.01em; }
+
+.relatos__controles {
+  padding-top: var(--space-lg);
+  border-top: 1px solid rgba(46, 50, 36, 0.07);
+}
+
+/* etiqueta: mais respiro, hierarquia mais clara */
+.relatos__etiqueta {
+  gap: 0.4rem;
+  padding: var(--space-md) var(--space-lg) var(--space-md) var(--space-md);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0.2rem 0.6rem rgba(30, 37, 24, 0.04), 0 1.6rem 3.6rem -1.6rem rgba(30, 37, 24, 0.28);
+}
+
+.relatos__etiqueta-resultado { color: var(--color-primary); }
+
+.relatos__marcador:not(.is-ativo)::before { opacity: 0.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .relatos__item { filter: none; }
+}

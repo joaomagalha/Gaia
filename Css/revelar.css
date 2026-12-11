@@ -1,0 +1,88 @@
+/* ===================================================================
+   Entrada do conteúdo ao rolar (11/12/2026, João: "efeito profissional
+   e clean"). Padrão único da home, ligado pelo Js/revelar.js:
+   - título: cada linha sobe de dentro de uma máscara (90 ms entre linhas);
+   - rótulo, texto de apoio e botão: fade + 16 px + leve foco;
+   - cards: cascata de 100 ms, sobem 24 px; foto de Projetos abre de baixo.
+   1 s, curva --ease-saida. Só vale com html.revelar-on (posto pelo JS):
+   sem JS ou com "reduzir movimento" nada fica escondido.
+   O Sobre fica de fora (João pediu sem efeito ao rolar, 10/12/2026).
+   =================================================================== */
+
+/* ---------- título em máscara ---------- */
+.rv-linha {
+  display: block;
+  overflow: hidden;
+  /* folga pra acento e descendente não cortarem dentro da máscara */
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.rv-linha-in { display: block; }
+
+.revelar-on [data-revelar]:not(.rv-fim) .rv-linha-in {
+  transition: transform var(--dur-revelar) var(--ease-saida);
+  transition-delay: calc(0.1s + var(--linha, 0) * 0.09s);
+}
+
+.revelar-on [data-revelar]:not(.is-revelado) .rv-linha-in {
+  transform: translateY(105%);
+}
+
+/* ---------- rótulo, texto, botão ---------- */
+.revelar-on [data-revelar]:not(.rv-fim) .overline,
+.revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] {
+  transition:
+    opacity var(--dur-revelar) var(--ease-saida),
+    transform var(--dur-revelar) var(--ease-saida),
+    filter var(--dur-revelar) var(--ease-saida);
+}
+
+.revelar-on [data-revelar]:not(.rv-fim) .overline { transition-delay: 0s; }
+.revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] { transition-delay: 0.35s; }
+
+.revelar-on [data-revelar]:not(.is-revelado) .overline,
+.revelar-on [data-revelar]:not(.is-revelado) [data-revelar-suave] {
+  opacity: 0;
+  transform: translateY(1.6rem);
+  filter: blur(4px);
+}
+
+/* ---------- cards em cascata ---------- */
+.revelar-on [data-revelar]:not(.rv-fim) [data-revelar-item] {
+  transition:
+    opacity var(--dur-revelar) var(--ease-saida),
+    transform var(--dur-revelar) var(--ease-saida);
+  transition-delay: calc(0.2s + var(--ordem, 0) * 0.1s);
+}
+
+.revelar-on [data-revelar]:not(.is-revelado) [data-revelar-item] {
+  opacity: 0;
+  transform: translateY(2.4rem);
+}
+
+/* bloco inteiro (painel dos depoimentos): mesma subida, sem cascata */
+.revelar-on [data-revelar="bloco"]:not(.rv-fim) {
+  transition: opacity var(--dur-revelar) var(--ease-saida), transform var(--dur-revelar) var(--ease-saida);
+}
+
+.revelar-on [data-revelar="bloco"]:not(.is-revelado) {
+  opacity: 0;
+  transform: translateY(2.4rem);
+}
+
+/* foto dos cards de Projetos: abre de baixo pra cima */
+.revelar-on [data-revelar]:not(.rv-fim) .casos__foto {
+  transition: clip-path 1.2s var(--ease-saida);
+  transition-delay: calc(0.25s + var(--ordem, 0) * 0.1s);
+}
+
+.revelar-on [data-revelar]:not(.is-revelado) .casos__foto {
+  clip-path: inset(100% 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rv-linha-in,
+  [data-revelar],
+  [data-revelar] * { transition: none !important; }
+}

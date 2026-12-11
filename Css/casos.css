@@ -1,0 +1,251 @@
+/* ===================================
+   PROJETOS REALIZADOS na home (10/12/2026, v2)
+   Para não repetir a vitrine de serviços (branca, cartão grande + 2):
+   - fundo do palco da maquete de Serviços, com curvas de nível bem leves
+     (o escuro da v2 ficou no scratchpad casos.escuro.css);
+   - 3 painéis lado a lado que se abrem no hover/foco (o primeiro já
+     aberto), foto cheia e texto com halo embaixo.
+   Sem JS: tudo por :hover e :focus-within. Tipografia só por token.
+   Backup da v1 (grade de 3 com texto embaixo): scratchpad casos.grade-3.css
+=================================== */
+.casos {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-4xl) 0;
+  /* mesmo fundo do palco da maquete em Serviços (.servicos__pin), pedido do João 10/12 */
+  background: radial-gradient(80% 70% at 62% 52%, #F7F8F4 0%, #F3F5EF 60%, #EEF1E8 100%);
+  color: var(--color-forest);
+}
+
+/* curvas de nível bem discretas, mais fortes no canto de cima */
+.casos::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../Imagens/Texturas/curvas-de-nivel.svg") center / cover no-repeat;
+  opacity: 0.08;
+  -webkit-mask-image: radial-gradient(120% 90% at 85% 0%, #000 0%, transparent 75%);
+  mask-image: radial-gradient(120% 90% at 85% 0%, #000 0%, transparent 75%);
+  pointer-events: none;
+}
+
+.casos__cabeca {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-2xl);
+}
+
+.casos__intro { max-width: 68rem; }
+
+.casos__titulo {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-light);
+  color: var(--color-forest);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-display);
+}
+
+.casos__lead {
+  margin-top: var(--espaco-titulo-subtitulo, 1.6rem);
+  max-width: 56ch;
+  font-size: var(--text-body);
+  color: var(--color-mist);
+  line-height: var(--leading-body);
+  text-wrap: pretty;
+}
+
+/* ---------- painéis ----------
+   Hover refinado (10/12): o painel aberto é marcado por .is-ativo (Js/casos.js)
+   e fica aberto ao sair do mouse ou passar pelo vão; o texto tem largura fixa
+   para não reorganizar as linhas enquanto o painel abre; local e seta entram
+   depois da abertura, sem empurrar o nome. Sem JS, o primeiro já vem ativo no HTML. */
+.casos__grade {
+  --casos-abre: 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  container-type: inline-size;
+  display: flex;
+  gap: var(--space-sm);
+  height: clamp(40rem, calc(100svh - 36rem), 58rem);
+}
+
+.casos__cartao {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  color: var(--color-white);
+  text-decoration: none;
+  transition: flex-grow var(--casos-abre);
+}
+
+.casos__cartao.is-ativo { flex-grow: 2.6; }
+
+.casos__foto {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.casos__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+  filter: saturate(0.8) brightness(0.8);
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.9s ease;
+}
+
+.casos__cartao.is-ativo .casos__foto img { transform: scale(1.02); filter: none; }
+
+/* véu bem suave na foto inteira (João, 10/12) + halo: degradê longo e em passos, sem faixa visível; segura foto clara */
+.casos__foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(16, 20, 12, 0.14), rgba(16, 20, 12, 0.14)),
+    linear-gradient(0deg,
+    rgba(16, 20, 12, 0.86) 0%,
+    rgba(16, 20, 12, 0.7) 18%,
+    rgba(16, 20, 12, 0.42) 36%,
+    rgba(16, 20, 12, 0.14) 54%,
+    rgba(16, 20, 12, 0) 70%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border-radius: inherit;
+}
+
+
+/* largura fixa (a do painel fechado): as linhas não mudam enquanto abre */
+.casos__texto {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  /* largura do painel fechado: (grade - 2 vãos) / (1 + 1 + 2,6), menos o respiro */
+  width: calc((100cqw - 2 * var(--space-sm)) / 4.6 - 2 * var(--space-lg));
+  box-sizing: content-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
+}
+
+.casos__categoria {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.3rem 0.9rem;
+  font-size: var(--text-detalhe);
+  font-weight: var(--weight-medium);
+  line-height: 1.4;
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-white);
+  /* bullet de vidro, sem número e sem borda (João, 10/12) */
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-pill);
+  text-shadow: none;
+  margin-bottom: 0.4rem;
+}
+
+.casos__num { display: none; }
+
+.casos__nome {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ui);
+  color: var(--color-white);
+  text-wrap: balance;
+}
+
+/* o espaço do local é sempre reservado: o nome não sobe nem desce */
+.casos__local {
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.82);
+  opacity: 0;
+  transform: translateY(0.6rem);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.casos__cartao.is-ativo .casos__local {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.35s;
+}
+
+.casos__seta {
+  position: absolute;
+  right: var(--space-lg);
+  bottom: var(--space-lg);
+  width: 3.6rem;
+  height: 3.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  /* vidro: claro translúcido e desfoque do fundo, sem borda */
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.1) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 0; /* sem contorno (João, 10/12) */
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  color: var(--color-white);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1), background 0.35s ease;
+}
+
+.casos__seta i { transform: rotate(-45deg); transition: transform 0.4s ease; }
+
+.casos__cartao.is-ativo .casos__seta {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.45s;
+}
+
+/* sobre o painel aberto, a seta gira para a direita: "abrir o projeto" */
+@media (hover: hover) {
+  .casos__cartao.is-ativo:hover .casos__seta i { transform: rotate(0deg); }
+  .casos__cartao.is-ativo:hover .casos__seta {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.16) 100%);
+  }
+}
+
+.casos__cartao:focus-visible {
+  outline: 2px solid var(--color-mid);
+  outline-offset: 4px;
+}
+
+/* tablet e celular: painéis empilhados, todos abertos */
+@media (max-width: 1023px) {
+  .casos__grade { flex-direction: column; height: auto; gap: var(--space-md); }
+  .casos__cartao { flex: none; aspect-ratio: 16 / 10; }
+  .casos__foto img { transform: none; filter: none; }
+  .casos__texto { right: 0; width: auto; padding-right: 7.2rem; }
+  .casos__local,
+  .casos__seta { opacity: 1; transform: none; transition-delay: 0s; }
+}
+
+@media (max-width: 767px) {
+  .casos { padding: var(--space-3xl) 0; }
+  .casos__cabeca { flex-direction: column; align-items: flex-start; gap: var(--space-lg); margin-bottom: var(--space-xl); }
+  .casos__cartao { aspect-ratio: 4 / 5; }
+  .casos__texto { padding: var(--space-md) 6.4rem var(--space-md) var(--space-md); box-sizing: border-box; }
+  .casos__seta { right: var(--space-md); bottom: var(--space-md); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casos__cartao,
+  .casos__foto img,
+  .casos__local,
+  .casos__seta,
+  .casos__seta i { transition: none; }
+}

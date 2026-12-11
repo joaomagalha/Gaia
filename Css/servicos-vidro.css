@@ -1,0 +1,298 @@
+/* ===================================================================
+   TESTE (10/12/2026, ideia do João): o lado esquerdo do Serviços vira
+   vidro fosco sobre a hero, que fica atrás enquanto a seção sobe.
+   Só desktop (1024+). Pra desfazer: tirar o <link> desta folha do index.
+   =================================================================== */
+@media (min-width: 1024px) {
+  .servicos,
+  .servicos__pin {
+    background: transparent;
+  }
+
+  /* o papel claro agora é só da maquete (lado direito) */
+  .servicos__mapa,
+  .servicos__mapa.vai-3d,
+  .servicos__mapa.tem-3d {
+    background: radial-gradient(ellipse 80% 70% at 50% 52%, #F7F8F4 0%, var(--prancha-papel) 60%, #EEF1E8 100%);
+  }
+
+  /* vidro: mesmo desenho do botão e do rodapé */
+  .servicos__lado {
+    background: rgba(255, 255, 255, 0.10);
+    border-right: 1px solid rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+    backdrop-filter: blur(18px) saturate(1.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: var(--color-white);
+  }
+
+  .servicos__cabeca .overline,
+  .servicos__contador { color: rgba(250, 248, 244, 0.85); }
+  .servicos__contador-total { color: rgba(250, 248, 244, 0.5); }
+  .servicos__item-titulo { color: var(--color-white); }
+  .servicos__item-desc { color: rgba(250, 248, 244, 0.82); }
+  .servicos__dica { color: rgba(250, 248, 244, 0.7); }
+
+  /* leitura: vidro com um véu escuro leve e textos claros em tudo */
+  .servicos__lado {
+    background: linear-gradient(rgba(18, 23, 14, 0.34), rgba(18, 23, 14, 0.34)), rgba(255, 255, 255, 0.06);
+  }
+
+  .servicos__item-titulo,
+  .servicos__item-desc,
+  .servicos__cta,
+  .servicos__cabeca {
+    text-shadow: 0 1px 16px rgba(10, 14, 8, 0.45);
+  }
+
+  .servicos__cta {
+    color: var(--color-white);
+    border-bottom-color: rgba(255, 255, 255, 0.4);
+  }
+
+  .servicos__cta::after { background: var(--color-white); }
+
+  .servicos__marcador-num,
+  .servicos__marcador-nome { color: rgba(250, 248, 244, 0.6); }
+
+  .servicos__marcador:hover .servicos__marcador-nome,
+  .servicos__marcador:hover .servicos__marcador-num { color: rgba(250, 248, 244, 0.9); }
+
+  .servicos__marcador.is-ativo .servicos__marcador-num,
+  .servicos__marcador.is-ativo .servicos__marcador-nome { color: var(--color-white); }
+
+  .servicos__marcador.is-feito .servicos__marcador-num,
+  .servicos__marcador.is-feito .servicos__marcador-nome { color: rgba(250, 248, 244, 0.78); }
+
+  .servicos__marcador-linha { background: rgba(255, 255, 255, 0.22); }
+  .servicos__marcador-barra { background: var(--color-sage); }
+  .servicos__marcador.is-feito .servicos__marcador-barra { background: rgba(255, 255, 255, 0.5); }
+
+  /* Refino (10/12/2026): vidro mais luminoso e menos "preto". Reflexo de luz
+     no canto de cima, tom verde da marca em vez de preto, desfoque mais
+     profundo e borda de luz fina só na lateral. */
+  .servicos__lado {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 62%),
+      linear-gradient(to bottom, rgba(36, 42, 28, 0.30), rgba(30, 37, 24, 0.40));
+    -webkit-backdrop-filter: blur(28px) saturate(1.35) brightness(1.05);
+    backdrop-filter: blur(28px) saturate(1.35) brightness(1.05);
+    border-right: 0;
+    box-shadow:
+      inset -1px 0 0 rgba(255, 255, 255, 0.24),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 0 80px rgba(255, 255, 255, 0.04);
+  }
+
+  /* hierarquia do texto: título pleno, descrição um tom abaixo, lista discreta */
+  .servicos__item-desc { color: rgba(250, 248, 244, 0.86); }
+  .servicos__marcador-num,
+  .servicos__marcador-nome { color: rgba(250, 248, 244, 0.66); }
+  .servicos__marcador-linha { background: rgba(255, 255, 255, 0.18); }
+
+  /* Vidro suave atrás da maquete (10/12/2026): bem mais claro e leve que o
+     do texto; deixa a hero aparecer de leve, sem perder o contraste da maquete. */
+  .servicos__mapa,
+  .servicos__mapa.vai-3d,
+  .servicos__mapa.tem-3d {
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.10) 55%, rgba(255, 255, 255, 0.04) 100%),
+      rgba(243, 245, 239, 0.58);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+    backdrop-filter: blur(12px) saturate(1.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  /* Maquete no mesmo vidro do texto, só que bem mais transparente (10/12/2026):
+     o desfoque é menor e o véu quase some, pra mostrar muito mais da hero. */
+  .servicos__mapa,
+  .servicos__mapa.vai-3d,
+  .servicos__mapa.tem-3d {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0) 65%),
+      rgba(30, 37, 24, 0.10);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .servicos__mapa.tem-3d .servicos__dica { color: rgba(250, 248, 244, 0.85); }
+
+  /* Foscura (10/12/2026): esquerda mais fosca, direita menos. */
+  .servicos__lado {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 40%, rgba(255, 255, 255, 0.03) 70%),
+      linear-gradient(to bottom, rgba(36, 42, 28, 0.42), rgba(30, 37, 24, 0.52));
+    -webkit-backdrop-filter: blur(44px) saturate(1.3);
+    backdrop-filter: blur(44px) saturate(1.3);
+  }
+
+  .servicos__mapa,
+  .servicos__mapa.vai-3d,
+  .servicos__mapa.tem-3d {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 40%, rgba(255, 255, 255, 0) 65%),
+      rgba(30, 37, 24, 0.04);
+    -webkit-backdrop-filter: blur(3px) saturate(1.15);
+    backdrop-filter: blur(3px) saturate(1.15);
+  }
+
+  /* Esquerda um pouco mais transparente (10/12/2026): mesmo desfoque, véu mais leve. */
+  .servicos__lado {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0.02) 70%),
+      linear-gradient(to bottom, rgba(36, 42, 28, 0.30), rgba(30, 37, 24, 0.38));
+  }
+
+  /* Esquerda mais um pouco transparente (10/12/2026). */
+  .servicos__lado {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.07) 40%, rgba(255, 255, 255, 0.02) 70%),
+      linear-gradient(to bottom, rgba(36, 42, 28, 0.20), rgba(30, 37, 24, 0.28));
+  }
+
+  /* Esquerda ainda mais transparente (10/12/2026); a sombra do texto segura a leitura. */
+  .servicos__lado {
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.01) 70%),
+      linear-gradient(to bottom, rgba(36, 42, 28, 0.10), rgba(30, 37, 24, 0.16));
+  }
+
+  .servicos__item-titulo,
+  .servicos__item-desc,
+  .servicos__cta,
+  .servicos__cabeca,
+  .servicos__marcador-num,
+  .servicos__marcador-nome {
+    text-shadow: 0 1px 18px rgba(10, 14, 8, 0.55);
+  }
+}
+
+/* Botão dos serviços = botão da hero e do Quem Somos (pílula com círculo e
+   seta). Tira o sublinhado antigo. (10/12/2026) */
+.servicos__item .servicos__cta.about__cta {
+  justify-self: start;
+  margin-top: var(--space-lg);
+  padding-bottom: 0.4rem;
+}
+
+.servicos__cta.about__cta::after { content: none; }
+
+@media (min-width: 1024px) {
+  .servicos__item .servicos__cta.about__cta {
+    color: var(--color-white);
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    text-shadow: none;
+  }
+
+  .servicos__cta.about__cta .about__cta-icone {
+    background: var(--color-white);
+    color: var(--color-deep);
+  }
+
+  .servicos__item .servicos__cta.about__cta:hover {
+    background: var(--color-white);
+    border-color: var(--color-white);
+    color: var(--color-deep);
+  }
+
+  .servicos__cta.about__cta:hover .about__cta-icone {
+    background: var(--color-deep);
+    color: var(--color-white);
+  }
+}
+
+/* "Ver tudo" = botão da hero (pílula com círculo). A lupa fica reta (não gira
+   como a seta). (10/12/2026) */
+.servicos__zoom.about__cta {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  gap: var(--space-sm);
+  padding: 0.4rem 0.4rem 0.4rem 1.8rem;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(46, 50, 36, 0.22);
+}
+
+.servicos__zoom.about__cta .about__cta-icone i { transform: none; }
+
+@media (min-width: 1024px) {
+  .servicos__zoom.about__cta {
+    color: var(--color-white);
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .servicos__zoom.about__cta .about__cta-icone {
+    background: var(--color-white);
+    color: var(--color-deep);
+  }
+
+  .servicos__zoom.about__cta:hover {
+    background: var(--color-white);
+    border-color: var(--color-white);
+    color: var(--color-deep);
+  }
+
+  .servicos__zoom.about__cta:hover .about__cta-icone {
+    background: var(--color-deep);
+    color: var(--color-white);
+  }
+}
+
+/* Ícone do "Ver tudo": quadro que expande/recolhe, mais limpo que a lupa
+   num círculo pequeno. */
+.servicos__zoom.about__cta .about__cta-icone i {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+/* Lista dos serviços, refino (10/12/2026): linhas em fio suave, só a barra
+   de progresso do item ativo é clara; sem recuo no ativo (o destaque vem da
+   cor e de um traço à esquerda); contador do topo sem o total. */
+.servicos__contador-total { display: none; }
+
+@media (min-width: 1024px) {
+  .servicos__marcador { padding: 1.35rem 0; }
+
+  .servicos__marcador-num,
+  .servicos__marcador-nome { color: rgba(250, 248, 244, 0.52); }
+
+  .servicos__marcador:hover .servicos__marcador-nome,
+  .servicos__marcador:hover .servicos__marcador-num { color: rgba(250, 248, 244, 0.85); }
+
+  /* já vistos: um tom acima dos pendentes */
+  .servicos__marcador.is-feito .servicos__marcador-num,
+  .servicos__marcador.is-feito .servicos__marcador-nome { color: rgba(250, 248, 244, 0.7); }
+
+  /* ativo: nome branco pleno, número em verde-sálvia claro, sem deslocar */
+  .servicos__marcador.is-ativo .servicos__marcador-nome {
+    color: var(--color-white);
+    transform: none;
+  }
+
+  .servicos__marcador.is-ativo .servicos__marcador-num { color: #C4CDA8; }
+
+  .servicos__marcador.is-ativo::before {
+    content: "";
+    position: absolute;
+    left: -1.2rem;
+    top: 50%;
+    width: 2px;
+    height: 1.4rem;
+    transform: translateY(-50%);
+    background: #C4CDA8;
+    border-radius: 2px;
+  }
+
+  /* linhas */
+  .servicos__marcador-linha { background: rgba(255, 255, 255, 0.12); }
+  .servicos__marcador.is-feito .servicos__marcador-barra { background: rgba(255, 255, 255, 0.12); }
+  .servicos__marcador-barra { background: linear-gradient(90deg, #C4CDA8, rgba(255, 255, 255, 0.9)); }
+}

@@ -259,29 +259,9 @@
 /* Botão do CTA final = o mesmo botão do Quem Somos sobre foto (pílula de
    vidro com o círculo da seta), 09/12/2026, João: "o botão está diferente
    do que fizemos até agora". Só a cor muda por estar sobre a foto escura. */
+/* botão: padrão .botao--claro (Css/botoes.css, 10/12/2026) */
 .cta-final .cta-final__cta {
   margin-top: var(--space-sm);
-  color: var(--color-white);
-  background: rgba(255, 255, 255, 0.10);
-  border-color: rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.cta-final .cta-final__cta .about__cta-icone {
-  background: var(--color-white);
-  color: var(--color-deep);
-}
-
-.cta-final .cta-final__cta:hover {
-  background: var(--color-white);
-  border-color: var(--color-white);
-  color: var(--color-deep);
-}
-
-.cta-final .cta-final__cta:hover .about__cta-icone {
-  background: var(--color-deep);
-  color: var(--color-white);
 }
 
 /* Véu do CTA (09/12/2026, João: "quero essa overlay, mas mais suave e profissional"):
@@ -293,6 +273,13 @@
 
 .fechamento > .cta-final__overlay {
   background:
+    /* tom mais fechado só atrás do bloco de texto, sem faixa visível */
+    radial-gradient(
+      ellipse 62% 50% at 50% 34%,
+      rgba(18, 23, 14, 0.50) 0%,
+      rgba(18, 23, 14, 0.32) 55%,
+      rgba(18, 23, 14, 0) 100%
+    ),
     radial-gradient(
       ellipse 90% 80% at 50% 45%,
       rgba(18, 23, 14, 0) 0%,
@@ -316,4 +303,65 @@
 
 .cta-final__title .hero__accent {
   white-space: normal;
+}
+
+/* Legibilidade (09/12/2026): destaque do título mais claro, rótulo e subtítulo
+   com mais contraste e uma sombra bem suave só no texto pequeno. */
+.cta-final__title .hero__accent {
+  background: linear-gradient(135deg, var(--color-stone) 0%, var(--color-white) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.cta-final__eyebrow {
+  color: rgba(250, 248, 244, 0.85);
+  text-shadow: 0 1px 18px rgba(18, 23, 14, 0.35);
+}
+
+.cta-final__sub {
+  color: rgba(250, 248, 244, 0.92);
+  text-shadow: 0 1px 18px rgba(18, 23, 14, 0.35);
+}
+
+/* ===== Caixa do rodapé em vidro (10/12/2026, João: "efeito de vidro igual
+   do botão"). Mesma receita do botão: branco a 10%, borda branca a 22% e
+   desfoque de 14 px; por isso o texto, a logo e os ícones passam a ser claros. ===== */
+.footer__caixa {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px rgba(8, 12, 6, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: var(--color-white);
+}
+
+.footer__caixa .footer__logo {
+  filter: none;
+  opacity: 1;
+}
+
+.footer__caixa .footer__brand-desc,
+.footer__caixa .footer__col-title,
+.footer__caixa .footer__copy,
+.footer__topo {
+  color: rgba(250, 248, 244, 0.72);
+}
+
+.footer__caixa .footer__link,
+.footer__caixa .footer__social-link {
+  color: var(--color-white);
+}
+
+.footer__caixa a.footer__link:hover,
+.footer__caixa .footer__social-link:hover,
+.footer__topo:hover {
+  color: var(--color-sage);
+}
+
+.footer__caixa .footer__link--todos {
+  color: var(--color-stone);
+}
+
+.footer__caixa .footer__bottom {
+  border-top-color: rgba(255, 255, 255, 0.16);
 }

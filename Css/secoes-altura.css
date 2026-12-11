@@ -1,0 +1,101 @@
+/* ===================================================================
+   Altura das seções da home (10/12/2026, João: "padronizar todas no
+   tamanho da hero"). Cada seção ocupa no mínimo a tela inteira, com o
+   conteúdo centralizado na vertical. É min-height: se o conteúdo for mais
+   alto que a tela (celular), a seção cresce, nunca corta.
+   O tamanho vem do token --secao-altura (variables.css).
+   =================================================================== */
+.about,
+.metodo,
+.vitrine,
+.testimonials {
+  min-height: var(--secao-altura);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Quem Somos: volta a ser quadro de tela cheia (substitui a faixa de 09/12) */
+.about {
+  padding-block: var(--space-4xl);
+}
+
+/* Depoimentos: respiro menor pra chegar perto de uma tela só */
+.testimonials {
+  padding-block: var(--space-4xl);
+}
+
+/* Fecho: CTA + rodapé juntos ocupam a tela; o CTA toma o espaço que sobra
+   e o rodapé em vidro fica embaixo. */
+.fechamento {
+  min-height: var(--secao-altura);
+  display: flex;
+  flex-direction: column;
+}
+
+.fechamento > .cta-final {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Respiro vertical: em cima, o suficiente pra passar do menu fixo (81 px)
+   com folga; embaixo, enxuto. O que sobrar o min-height centraliza. */
+.metodo,
+.vitrine,
+.testimonials {
+  padding-top: var(--space-4xl);
+  padding-bottom: var(--space-xl);
+}
+
+.testimonials__avaliar {
+  padding-top: var(--space-lg);
+}
+
+.testimonials__header {
+  margin-bottom: var(--space-lg);
+}
+
+@media (min-width: 768px) {
+  .testimonials__grid--leque {
+    padding: var(--space-lg) 0 var(--space-md);
+  }
+}
+
+.fechamento .cta-final__content {
+  padding-block: var(--space-3xl);
+}
+
+/* Serviços: o botão segue o padrão .botao--escuro (Css/botoes.css, 10/12/2026). */
+.servicos__item .servicos__cta.about__cta {
+  justify-self: start;
+  margin-top: var(--space-lg);
+}
+
+.servicos__item .servicos__cta.about__cta::after { content: none; }
+
+/* Fundo da maquete (10/12/2026, João: "profissional e clean"): liso, sem
+   desenho. Tom creme-sálvia único, foco de luz atrás da maquete e sombra de
+   contato embaixo. (Curvas de nível do Runway testadas e recusadas; originais
+   em midia/fundo-maquete-ia/.) */
+.servicos__mapa.vai-3d,
+.servicos__mapa.tem-3d {
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 44%, #FFFFFF 0%, rgba(255, 255, 255, 0) 72%),
+    #EEF0E6;
+}
+
+.servicos__mapa::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  bottom: 14%;
+  width: 58%;
+  height: 9%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(30, 37, 24, 0.20) 0%, rgba(30, 37, 24, 0) 70%);
+  filter: blur(10px);
+  pointer-events: none;
+}

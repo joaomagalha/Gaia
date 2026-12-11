@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Levantamento Circunstaciado para Reflorestamento de Eucalipto · Gaia Soluções Ambientais, Mato Grosso.">
+  <meta name="description" content="Levantamento Circunstanciado para Reflorestamento de Eucalipto · Gaia Soluções Ambientais, Mato Grosso.">
   <title>Reflorestamento de Eucalipto · Gaia Soluções Ambientais</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../../Css/icones.css?v=4">
   <link rel="stylesheet" href="../../Css/fonts.css">
-  <link rel="stylesheet" href="../../Css/variables.css">
-  <link rel="stylesheet" href="../../Css/style.css?v=20261209d">
+  <link rel="stylesheet" href="../../Css/variables.css?v=20261211a">
+  <link rel="stylesheet" href="../../Css/style.css?v=20261211c">
   <link rel="stylesheet" href="../../Css/responsivo.css">
-  <link rel="stylesheet" href="../../Css/rodape-caixa.css?v=10">
-  <link rel="stylesheet" href="../projeto.css">
+  <link rel="stylesheet" href="../../Css/rodape-caixa.css?v=13">
+  <link rel="stylesheet" href="../../Css/botoes.css?v=3">
+  <style>.proj-cta{display:flex;width:100%;justify-content:space-between;margin-top:2rem}</style>
+  <link rel="stylesheet" href="../projeto.css?v=20261211b">
   <link rel="icon" href="../../Imagens/Logo/favicon.png" type="image/png">
 
   <!-- Microsoft Clarity (09/09/2026): gravação de sessão e mapa de calor, pra
@@ -31,6 +33,8 @@
         y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "yfhu4c31se");
   </script>
+  <!-- sem JS o AOS deixaria o conteúdo invisível -->
+  <noscript><style>[data-aos]{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
 
@@ -43,28 +47,15 @@
       </a>
       <nav class="navbar__nav" aria-label="Navegação principal">
         <ul class="navbar__links">
-          <li class="navbar__item navbar__item--dropdown">
-            <button class="navbar__link navbar__link--dropdown" aria-expanded="false" aria-haspopup="true">
-              Serviços <i class="fa-solid fa-chevron-down navbar__chevron" aria-hidden="true"></i>
-            </button>
-            <ul class="navbar__dropdown" role="menu">
-              <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20Cadastro%20Ambiental%20Rural." class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Cadastro Ambiental Rural</a></li>
-              <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20Licenciamento%20Ambiental." class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Licenciamento Ambiental</a></li>
-              <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20Laudo%20de%20Fitofisionomias." class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Laudo de Fitofisionomias</a></li>
-              <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20Laudo%20de%20Hidrografia." class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Laudo de Hidrografia</a></li>
-              <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20Plantio%20de%20Eucalipto." class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Plantio de Eucalipto</a></li>
-              <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Gostaria%20de%20um%20or%C3%A7amento%20para%20Consultoria%20Ambiental." class="navbar__dropdown-link" role="menuitem" target="_blank" rel="noopener noreferrer">Consultoria Ambiental</a></li>
-            </ul>
-          </li>
+          <li class="navbar__item"><a href="/#sobre" class="navbar__link">Sobre nós</a></li>
+          <li class="navbar__item"><a href="/servicos/" class="navbar__link">Serviços</a></li>
           <li class="navbar__item"><a href="/projetos/" class="navbar__link">Projetos</a></li>
           <li class="navbar__item"><a href="../../#contato" class="navbar__link">Contato</a></li>
         </ul>
       </nav>
       <div class="navbar__actions">
         <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20falar%20com%20um%20especialista."
-           class="btn btn--primary navbar__cta" target="_blank" rel="noopener noreferrer">
-          Falar no WhatsApp
-        </a>
+           class="navbar__cta botao botao--claro" target="_blank" rel="noopener noreferrer"><span>Falar no WhatsApp</span><span class="botao__icone" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span></a>
         <button class="navbar__mobile-btn" id="menuBtn" aria-label="Abrir menu" aria-expanded="false">
           <i class="fa-solid fa-bars" aria-hidden="true"></i>
         </button>
@@ -82,15 +73,15 @@
     </div>
     <nav class="mobile-menu__nav">
       <ul class="mobile-menu__links">
-        <li><a href="../../" class="mobile-menu__link">Início</a></li>
+        <li><a href="/" class="mobile-menu__link">Início</a></li>
+        <li><a href="/#sobre" class="mobile-menu__link">Sobre nós</a></li>
+        <li><a href="/servicos/" class="mobile-menu__link">Serviços</a></li>
         <li><a href="/projetos/" class="mobile-menu__link">Projetos</a></li>
         <li><a href="../../#contato" class="mobile-menu__link">Contato</a></li>
       </ul>
     </nav>
     <div class="mobile-menu__footer">
-      <a href="https://wa.me/5565999281805" class="btn btn--primary mobile-menu__cta" target="_blank" rel="noopener noreferrer">
-        Falar no WhatsApp
-      </a>
+      <a href="https://wa.me/5565999281805" class="mobile-menu__cta botao botao--claro" target="_blank" rel="noopener noreferrer"><span>Falar no WhatsApp</span><span class="botao__icone" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span></a>
     </div>
   </div>
   <div class="overlay" id="overlay" aria-hidden="true"></div>
@@ -101,7 +92,7 @@
     <div class="proj-hero">
       <img class="proj-hero__img"
            src="../../Imagens/Imagens Fornecidas/Levantamento Circunstaciado - Reflorestamento de Eucalipto.jpg"
-           alt="Levantamento Circunstaciado · Reflorestamento de Eucalipto">
+           alt="Levantamento Circunstanciado · Reflorestamento de Eucalipto">
       <div class="proj-hero__overlay" aria-hidden="true"></div>
       <div class="container proj-hero__content">
         <a href="/#projetos" class="proj-hero__back">
@@ -119,7 +110,7 @@
 
         <div class="proj-content__main" data-aos="fade-right">
           <h2>Sobre o Projeto</h2>
-          <p>A Gaia Soluções Ambientais realizou o levantamento circunstaciado para implantação de projeto de reflorestamento com eucalipto em propriedade rural no estado do Mato Grosso. O trabalho envolveu análise das condições do solo, mapeamento da área de plantio, definição das espécies mais adequadas ao clima e relevo local, e elaboração do projeto técnico exigido pelos órgãos ambientais.</p>
+          <p>A Gaia Soluções Ambientais realizou o levantamento circunstanciado para implantação de projeto de reflorestamento com eucalipto em propriedade rural no estado de Mato Grosso. O trabalho envolveu análise das condições do solo, mapeamento da área de plantio, definição das espécies mais adequadas ao clima e relevo local, e elaboração do projeto técnico exigido pelos órgãos ambientais.</p>
           <p>O eucalipto foi selecionado por sua alta produtividade, adaptabilidade ao cerrado mato-grossense e potencial para gerar renda ao proprietário ao mesmo tempo em que contribui para a recomposição vegetal da área.</p>
 
           <h2>Etapas Executadas</h2>
@@ -150,14 +141,12 @@
               </li>
               <li>
                 <span class="proj-aside-card__label">Serviço</span>
-                <span class="proj-aside-card__val">Levantamento Circunstaciado</span>
+                <span class="proj-aside-card__val">Levantamento Circunstanciado</span>
               </li>
             </ul>
             <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vi%20o%20projeto%20de%20Reflorestamento%20de%20Eucalipto%20e%20gostaria%20de%20um%20or%C3%A7amento."
-               class="btn btn--primary" style="width:100%; justify-content:center; margin-top: 2rem;"
-               target="_blank" rel="noopener noreferrer">
-              Quero um projeto similar
-            </a>
+               class="botao botao--escuro proj-cta"
+               target="_blank" rel="noopener noreferrer"><span>Quero um projeto similar</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
           </div>
         </aside>
 
@@ -201,7 +190,7 @@
           </a>
         </div>
         <div style="text-align:center; margin-top: var(--space-2xl);">
-          <a href="/projetos/" class="projetos__btn">Ver todos os projetos <i class="fa-solid fa-arrow-right"></i></a>
+          <a href="/projetos/" class="projetos__btn botao botao--escuro"><span>Ver todos os projetos</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
         </div>
       </div>
     </section>
@@ -236,20 +225,20 @@
         </div></div>
     <div class="footer__bottom">
       <div class="container footer__bottom-container">
-        <p class="footer__copy">© 2025 Gaia Soluções Ambientais. Todos os direitos reservados.</p><a href="#" class="footer__topo">Voltar ao topo <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+        <p class="footer__copy">© 2026 Gaia Soluções Ambientais. Todos os direitos reservados.</p><a href="#" class="footer__topo">Voltar ao topo <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
       </div>
     </div>
   </div></footer>
   </div>
 
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-  <script src="../../Js/menu.js"></script>
+  <script src="../../Js/menu.js?v=2"></script>
   <script>
-    AOS.init({ duration: 800, easing: 'ease-out', once: true, offset: 60 });
+    if (window.AOS) AOS.init({ duration: 800, easing: 'ease-out', once: true, offset: 60 }); else document.querySelectorAll('[data-aos]').forEach((e) => e.removeAttribute('data-aos'));
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
       navbar.classList.toggle('scrolled', window.scrollY > 80);
-    }, { passive: true });
+    }, { passive: true }); navbar.classList.toggle('scrolled', window.scrollY > 80);
     const dropdownItem = document.querySelector('.navbar__item--dropdown');
     const dropdownBtn  = document.querySelector('.navbar__link--dropdown');
     if (dropdownBtn) {
@@ -266,5 +255,6 @@
     }
   </script>
 <script>var back=function(e){if(history.length>1){e.preventDefault();history.back();}};[".proj-hero__back","#btnBack"].forEach(function(s){var el=document.querySelector(s);if(el)el.addEventListener("click",back);});</script>
+  <script src="../../Js/nav-pilula.js?v=11"></script>
 </body>
 </html>

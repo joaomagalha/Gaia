@@ -1,0 +1,90 @@
+/* ===================================
+   Botão padrão do site (10/12/2026, João: "os botões estão com tamanhos
+   diferentes em cada seção, quero padronizar" + "efeito de vidro neles").
+   Um tamanho só (42 px de altura, ícone de 34 px; era 46/36, João pediu menor, texto --text-sm médio) e
+   duas peles de vidro, escolhidas pelo fundo:
+   - .botao--claro  sobre foto ou seção escura (vidro branco translúcido);
+   - .botao--escuro sobre seção clara (vidro verde-escuro).
+   O círculo da seta é sempre vidro branco, sem borda, igual à seta dos
+   cards de Projetos. Carregado por último em todas as páginas.
+=================================== */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 4.2rem;
+  padding: 0.4rem 0.4rem 0.4rem 2rem;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 0;
+  border-radius: var(--radius-pill);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition: background 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+}
+
+.botao .botao__icone {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.4rem;
+  height: 3.4rem;
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.35s ease;
+}
+
+.botao .botao__icone i { transform: rotate(-45deg); transition: transform 0.4s ease; }
+.botao .botao__icone i.fa-brands { transform: none; }
+.botao:hover .botao__icone i:not(.fa-brands) { transform: rotate(0deg); }
+
+/* sobre foto ou fundo escuro */
+.botao.botao--claro {
+  color: var(--color-white);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.08) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.botao.botao--claro:hover {
+  color: var(--color-white);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.14) 100%);
+}
+
+/* sobre fundo claro */
+.botao.botao--escuro {
+  color: var(--color-white);
+  background: linear-gradient(145deg, rgba(74, 82, 51, 0.9) 0%, rgba(46, 50, 36, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 26px rgba(46, 50, 36, 0.2);
+}
+
+.botao.botao--escuro:hover {
+  color: var(--color-white);
+  background: linear-gradient(145deg, rgba(93, 102, 64, 0.92) 0%, rgba(58, 63, 45, 0.94) 100%);
+}
+
+.botao:hover .botao__icone { background: rgba(255, 255, 255, 0.28); }
+
+.botao:focus-visible {
+  outline: 2px solid var(--color-sage);
+  outline-offset: 4px;
+}
+
+/* menu: a pílula do topo (páginas internas) só aparece no computador,
+   como antes; no menu de celular ela ocupa a largura toda */
+.navbar__cta.botao { display: none; }
+@media (min-width: 1024px) { .navbar__cta.botao { display: inline-flex; } }
+.mobile-menu__cta.botao { display: flex; width: 100%; justify-content: space-between; }
+
+@media (prefers-reduced-motion: reduce) {
+  .botao,
+  .botao .botao__icone,
+  .botao .botao__icone i { transition: none; }
+}

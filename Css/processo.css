@@ -46,28 +46,31 @@
 
 /* ---------- Corpo: lista + palco ---------- */
 .metodo__corpo {
+  /* v9 (10/12/2026): o terreno ocupa a largura toda e as etapas viram uma
+     trilha de 3 colunas embaixo, como abas de linha do tempo */
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--space-2xl);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-xl);
 }
 
 /* Lista como índice editorial: linhas finas entre as etapas, número à
    esquerda, sem caixa. A linha de cima da etapa ativa se enche da esquerda
    pra direita durante o tempo dela. */
 .metodo__lista {
-  grid-column: 1 / span 5;
+  grid-row: 2;
   list-style: none;
   margin: 0;
   padding: 0;
-  border-bottom: 1px solid var(--color-earth);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--space-xl);
 }
 
 .metodo__item {
   position: relative;
-  display: grid;
-  grid-template-columns: 4.8rem minmax(0, 1fr);
-  padding: var(--space-lg) 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-md) 0 0;
   cursor: pointer;
 }
 
@@ -105,8 +108,6 @@
 }
 
 .metodo__num {
-  grid-column: 1;
-  grid-row: 1 / span 2;
   font-family: var(--font-body);
   font-size: var(--text-label);
   font-weight: var(--weight-medium);
@@ -114,18 +115,18 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--leading-ui);
   color: var(--color-mist);
-  padding-top: 0.45em;
+  margin-bottom: var(--space-xs);
   transition: color 0.6s var(--metodo-curva);
 }
 
 .metodo__item-titulo {
-  grid-column: 2;
   font-family: var(--font-display);
   font-size: var(--text-h4);
   font-weight: var(--weight-regular);
   line-height: var(--leading-ui);
-  color: var(--color-mist);
-  transition: color 0.6s var(--metodo-curva);
+  color: var(--color-deep);
+  opacity: 0.5;
+  transition: color 0.6s var(--metodo-curva), opacity 0.6s var(--metodo-curva);
 }
 
 .metodo__botao {
@@ -147,17 +148,22 @@
 }
 
 .metodo__desc {
-  grid-column: 2;
   font-size: var(--text-body);
   color: var(--color-mist);
   line-height: var(--leading-body);
-  max-width: 40ch;
+  max-width: 36ch;
   margin-top: var(--space-xs);
   text-wrap: pretty;
 }
 
-.metodo__desc { transition: color 0.6s var(--metodo-curva); }
-.metodo__item.is-ativo .metodo__desc { color: var(--color-deep); }
+/* a descrição só aparece na etapa ativa; o espaço fica reservado nas outras
+   (a trilha não muda de altura ao trocar) */
+.metodo__desc {
+  opacity: 0;
+  transform: translateY(0.6rem);
+  transition: opacity 0.6s var(--metodo-curva), transform 0.8s var(--metodo-curva), color 0.6s var(--metodo-curva);
+}
+.metodo__item.is-ativo .metodo__desc { color: var(--color-deep); opacity: 1; transform: none; }
 
 /* o texto da etapa ativa entra no mesmo tempo da lâmina dela */
 .metodo--trocou .metodo__item.is-ativo :is(.metodo__item-titulo, .metodo__desc) {
@@ -172,10 +178,10 @@
 }
 
 .metodo__item.is-ativo .metodo__num { color: var(--color-mid); }
-.metodo__item.is-ativo .metodo__item-titulo { color: var(--color-forest); }
+.metodo__item.is-ativo .metodo__item-titulo { color: var(--color-forest); opacity: 1; }
 
 @media (hover: hover) {
-  .metodo__item:not(.is-ativo):hover .metodo__item-titulo { color: var(--color-forest); }
+  .metodo__item:not(.is-ativo):hover .metodo__item-titulo { color: var(--color-forest); opacity: 1; }
   .metodo__item:not(.is-ativo):hover .metodo__barra-cheia { transform: scaleX(0.08); }
 }
 
@@ -187,7 +193,7 @@
 .metodo__palco {
   --rx: 57deg;        /* inclinação da pilha */
   --rz: -40deg;       /* giro da pilha (a câmera orbita a cada etapa) */
-  --gap: 8.8rem;      /* distância entre lâminas */
+  --gap: 10.4rem;     /* distância entre lâminas */
   --abre: 3.6rem;     /* folga extra acima da lâmina ativa */
   --cam: 0rem;        /* sobe ou desce a pilha pra centrar a ativa */
   --alt: 0.56rem;     /* altura de cada curva de nível (relevo em volume) */
@@ -197,10 +203,10 @@
   --agua: #8FB0A8;
   --lento: 1.4s;
   --mov: cubic-bezier(0.65, 0, 0.35, 1);   /* câmera e lâminas: sai e chega devagar */
-  grid-column: 6 / -1;
+  grid-row: 1;
   position: relative;
   margin: 0;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 2 / 1;
 }
 
 .metodo__palco[data-estado="2"] {
@@ -228,9 +234,9 @@
 
 /* inclinação pelo mouse (o JS escreve o transform aqui) */
 .metodo__inclina {
-  width: 54%;
-  margin-top: 16%;
-  margin-left: -18%;
+  width: 36%;
+  margin-top: 4%;
+  margin-left: -10%;
   transform-style: preserve-3d;
 }
 
@@ -674,6 +680,8 @@
 
 /* a linha nasce no canto da lâmina e estica até o texto */
 .metodo__etiqueta::before {
+  /* fio entre número e nome tirado (11/12/2026, João: parecia travessão) */
+  display: none;
   content: "";
   width: 2.4rem;
   height: 1px;
@@ -758,13 +766,15 @@
 
 /* ---------- Tablet e celular: palco em cima, lista embaixo ---------- */
 @media (max-width: 1023px) {
+  /* 1 coluna: as 12 colunas com os vãos não cabem abaixo de ~380 px (11/12/2026) */
+  .metodo__cabeca { grid-template-columns: minmax(0, 1fr); }
   .metodo__cabeca > div,
   .metodo__lead { grid-column: 1 / -1; }
 
-  .metodo__corpo { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-lg); }
-  .metodo__palco { grid-column: 1; grid-row: 1; aspect-ratio: 16 / 11; --gap: 7.2rem; }
+  .metodo__corpo { row-gap: var(--space-lg); }
+  .metodo__palco { aspect-ratio: 16 / 11; --gap: 7.2rem; }
   .metodo__inclina { width: 46%; margin-top: 14%; margin-left: -10%; }
-  .metodo__lista { grid-column: 1; }
+  .metodo__lista { column-gap: var(--space-lg); }
 }
 
 @media (max-width: 767px) {
@@ -775,7 +785,9 @@
   .metodo__inclina { width: 60%; margin-top: 22%; margin-left: -8%; }
   .metodo__estaca { height: 2.6rem; }
   .metodo__scanner { width: 6rem; }
-  .metodo__item { grid-template-columns: 3.6rem minmax(0, 1fr); padding: var(--space-md) 0; }
+  .metodo__lista { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); }
+  .metodo__item { padding: var(--space-sm) 0 0; }
+  .metodo__item:not(.is-ativo) .metodo__desc { display: none; } /* empilhado: só a ativa abre */
   .metodo__etiqueta::before { width: 1.6rem; }
   .metodo__etiqueta-nome { display: none; }
 }
@@ -797,5 +809,239 @@
     transition-duration: 0.01s !important;
     transition-delay: 0s !important;
     animation: none !important;
+  }
+}
+
+/* ---------- Uma tela só no computador (10/12/2026) ----------
+   O João: "a seção está muito grande, a parte de baixo fica escondida".
+   O palco é medido pela ALTURA da tela, e a pilha escala pelo palco
+   (container query), pra cabeçalho, terreno e trilha caberem juntos. */
+@media (min-width: 1024px) {
+  .metodo { padding-top: var(--space-3xl); }
+  .metodo__cabeca { margin-bottom: var(--space-lg); }
+  .metodo__corpo { row-gap: var(--space-md); }
+
+  .metodo__palco {
+    aspect-ratio: auto;
+    height: clamp(30rem, calc(100svh - 40rem), 56rem);
+    container-type: size;
+  }
+
+  .metodo__inclina {
+    width: min(38cqw, 84cqh);
+    margin-top: 2cqh;
+  }
+
+  .metodo__desc { max-width: none; }
+}
+
+/* ---------- v10 (10/12/2026): etapas ao lado do terreno, em stepper ----------
+   O João: "embaixo fica difícil de acessar". As etapas voltam para a altura
+   dos olhos, ao lado do motion, como um passo a passo vertical: número em
+   círculo, linha que liga os passos (e enche durante o tempo da etapa),
+   descrição só na ativa. O terreno segue maior (8 de 12 colunas). */
+@media (min-width: 1024px) {
+  .metodo__corpo {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .metodo__palco {
+    grid-row: 1;
+    grid-column: 2;
+    height: clamp(32rem, calc(100svh - 26rem), 62rem);
+  }
+
+  .metodo__inclina { width: min(50cqw, 80cqh); margin-top: 4cqh; }
+
+  .metodo__lista {
+    grid-row: 1;
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+  }
+
+  .metodo__item {
+    padding: var(--space-md) 0 var(--space-md) 5.6rem;
+    border-radius: var(--radius-md);
+    transition: background-color 0.4s var(--metodo-curva);
+  }
+
+  /* número em círculo */
+  .metodo__num {
+    position: absolute;
+    left: 0;
+    top: var(--space-md);
+    width: 3.6rem;
+    height: 3.6rem;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    letter-spacing: 0;
+    border: 1px solid var(--color-earth);
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    transition: color 0.5s var(--metodo-curva), background-color 0.5s var(--metodo-curva), border-color 0.5s var(--metodo-curva);
+  }
+
+  .metodo__item.is-ativo .metodo__num {
+    color: var(--color-white);
+    background: var(--color-forest);
+    border-color: var(--color-forest);
+  }
+
+  /* linha vertical entre os círculos; enche durante o tempo da etapa ativa */
+  .metodo__barra {
+    left: 1.8rem;
+    right: auto;
+    top: calc(var(--space-md) + 3.6rem);
+    bottom: calc(-1 * var(--space-md));
+    width: 1px;
+    height: auto;
+  }
+
+  .metodo__item:last-child .metodo__barra { display: none; }
+
+  .metodo__barra-cheia { transform: scaleY(0); transform-origin: center top; }
+  .metodo__item.is-ativo .metodo__barra-cheia { transform: scaleY(1); }
+  .metodo--tocando .metodo__item.is-ativo .metodo__barra-cheia { animation-name: metodo-enche-y; }
+
+  .metodo__item-titulo { padding-top: 0.4rem; }
+
+  /* descrição só na ativa, abrindo suave */
+  .metodo__desc {
+    max-height: 0;
+    overflow: hidden;
+    margin-top: 0;
+    transition: max-height 0.7s var(--metodo-curva), margin-top 0.7s var(--metodo-curva), opacity 0.6s var(--metodo-curva), color 0.6s var(--metodo-curva);
+  }
+
+  .metodo__item.is-ativo .metodo__desc { max-height: 14rem; margin-top: var(--space-xs); }
+
+  @media (hover: hover) {
+    .metodo__item:not(.is-ativo):hover { background: rgba(212, 201, 184, 0.18); }
+    .metodo__item:not(.is-ativo):hover .metodo__barra-cheia { transform: scaleY(0); }
+    .metodo__item:not(.is-ativo):hover .metodo__num { border-color: var(--color-mid); color: var(--color-mid); }
+  }
+}
+
+@keyframes metodo-enche-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* ---------- v11 (10/12/2026): o terreno na altura toda ----------
+   A lâmina 03 invadia o texto de apoio do cabeçalho. Agora, no computador,
+   título, apoio e etapas ficam numa coluna à esquerda e o terreno ocupa a
+   coluna da direita de cima a baixo: nada passa por cima de texto. */
+.metodo__lado { display: contents; }               /* celular/tablet: some */
+.metodo__cabeca { grid-row: 1; }
+.metodo__palco { grid-row: 2; }
+.metodo__lista { grid-row: 3; }
+
+@media (max-width: 1023px) {
+  .metodo__cabeca { margin-bottom: 0; }
+}
+
+@media (min-width: 1024px) {
+  .metodo { padding-bottom: var(--space-3xl); }
+
+  .metodo__corpo {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .metodo__lado {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  .metodo__cabeca { display: block; margin: 0; }
+  .metodo__lead { margin-top: var(--space-md); max-width: 34ch; }
+
+  .metodo__lista { grid-row: auto; }
+
+  .metodo__palco {
+    grid-column: 2;
+    grid-row: 1;
+    height: clamp(38rem, calc(100svh - 18rem), 70rem);
+  }
+
+  .metodo__inclina { width: min(54cqw, 72cqh); margin-top: 12cqh; }
+}
+
+/* ---------- Lâminas por vir: vidro fosco em vez de contorno solto ---------- */
+.metodo__palco[data-estado="1"] .metodo__lamina:is([data-n="2"], [data-n="3"]),
+.metodo__palco[data-estado="2"] .metodo__lamina[data-n="3"] {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(246, 244, 237, 0.06) 100%);
+  border-color: rgba(93, 102, 64, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+/* lâmina ativa ganha uma luz fina na borda, como vidro iluminado */
+.metodo__palco[data-estado="1"] .metodo__lamina[data-n="1"],
+.metodo__palco[data-estado="2"] .metodo__lamina[data-n="2"],
+.metodo__palco[data-estado="3"] .metodo__lamina[data-n="3"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(93, 102, 64, 0.06);
+}
+
+/* ---------- v12 (10/12/2026): passo a passo mais limpo ----------
+   O João: "mais bonita e clean". Sai o círculo (pesado, o preto chapado
+   brigava com o terreno). Fica um trilho fino à esquerda da lista; o trecho
+   da etapa ativa acende em verde e enche durante o tempo dela. O número
+   vira um rótulo pequeno acima do título. Sem caixa, sem fundo no hover. */
+@media (min-width: 1024px) {
+  .metodo__lista {
+    border-left: 1px solid var(--color-earth);
+  }
+
+  .metodo__item {
+    padding: var(--space-sm) 0 var(--space-sm) var(--space-lg);
+    border-radius: 0;
+  }
+
+  .metodo__num {
+    position: static;
+    width: auto;
+    height: auto;
+    display: block;
+    margin: 0 0 0.4rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    letter-spacing: var(--tracking-overline);
+  }
+
+  .metodo__item.is-ativo .metodo__num {
+    color: var(--color-mid);
+    background: none;
+    border-color: transparent;
+  }
+
+  .metodo__item-titulo { padding-top: 0; }
+
+  /* trecho do trilho ao lado de cada etapa */
+  .metodo__barra {
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: transparent;
+  }
+
+  .metodo__item:last-child .metodo__barra { display: block; }
+  .metodo__barra-cheia { background: var(--color-mid); }
+
+  .metodo__item.is-ativo .metodo__desc { color: var(--color-mist); }
+
+  @media (hover: hover) {
+    .metodo__item:not(.is-ativo):hover { background: none; }
+    .metodo__item:not(.is-ativo):hover .metodo__num { color: var(--color-mid); }
+    .metodo__item:not(.is-ativo):hover .metodo__barra-cheia { transform: scaleY(0.12); }
   }
 }
