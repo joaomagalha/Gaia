@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /design_system3.html
+Disallow: /refer%C3%AAncias/
+
+Sitemap: https://gaiasolucoesambientais.com.br/sitemap.xml

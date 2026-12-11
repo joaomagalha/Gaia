@@ -36,6 +36,7 @@
     const m = document.createElement('button');
     m.type = 'button';
     m.className = 'relatos__marcador';
+    m.setAttribute('aria-label', 'Ver depoimento ' + (i + 1) + ' de ' + itens.length); // botão sem texto precisa de nome (leitor de tela)
     m.tabIndex = -1;
     m.style.setProperty('--x', p.x + '%');
     m.style.setProperty('--y', p.y + '%');

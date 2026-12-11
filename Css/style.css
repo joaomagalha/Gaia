@@ -2135,6 +2135,28 @@ button {
   max-width: 54rem;
 }
 
+/* Hero da página de Serviços (11/12/2026): a mesma .hero da home, só muda o
+   recorte da foto (no celular, vai pra direita, onde estão a estrada e a caminhonete) */
+.hero--servicos .hero__video { object-position: center 60%; transform-origin: center 60%; }
+/* o céu desta foto é mais claro que o da home: faixa do topo mais escura pro menu ler */
+.hero--servicos .hero__overlay {
+  background:
+    linear-gradient(to bottom, rgba(18, 22, 15, 0.62) 0%, rgba(18, 22, 15, 0.38) 10%, rgba(18, 22, 15, 0.12) 20%, rgba(18, 22, 15, 0) 30%),
+    linear-gradient(to top, rgba(18, 22, 15, 0.72) 0%, rgba(18, 22, 15, 0.42) 22%, rgba(18, 22, 15, 0.12) 45%, rgba(18, 22, 15, 0) 60%);
+}
+/* mesma entrada da home (a da home mora em Css/movimento.css, que só a home carrega) */
+.hero--servicos .hero__content > *,
+.hero--servicos .hero__footer > * {
+  animation-duration: 1.2s;
+  animation-timing-function: var(--ease-saida);
+}
+.hero--servicos .hero__title { animation-delay: 0.15s; }
+.hero--servicos .hero__link { animation-delay: 0.4s; }
+.hero--servicos .hero__footer > * { animation-delay: 0.65s; }
+@media (max-width: 767px) {
+  .hero--servicos .hero__video { object-position: 78% 60%; transform-origin: 78% 60%; }
+}
+
 /* ===================================
    PROJETOS (página de listagem)
 =================================== */

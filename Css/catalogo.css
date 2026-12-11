@@ -12,32 +12,165 @@
   background: var(--color-white);
 }
 
-/* ---------- Atalhos das frentes ---------- */
-.catalogo__indice { margin-bottom: var(--space-3xl); }
+/* ---------- Índice das frentes em card (11/12/2026) ----------
+   João escolheu o "card limpo, sem foto": caixa clara de canto arredondado,
+   número grande e fino em cima (o mesmo papel do número da cabeça de cada
+   frente), seta no canto, nome e "N serviços" embaixo. No hover o card
+   inteiro fica verde-escuro. HTML gerado por ferramentas/gerar_servicos.py. */
+.catalogo__indice {
+  /* hover do índice: 0,7 s com a curva que sai e chega devagar (João, 11/12/2026:
+     "transição ao passar o hover mais suave"); a de saída começa rápido demais */
+  --hover-suave: 700ms var(--ease-movimento);
+  position: relative; margin-bottom: var(--space-4xl); }
+/* manchas suaves de sálvia e areia atrás dos cards: sem elas o vidro
+   não tem o que desfocar e vira só uma caixa branca */
+.catalogo__indice::before {
+  content: "";
+  position: absolute;
+  inset: -4rem -2rem;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 60% at 12% 30%, rgba(138, 148, 112, 0.22), transparent 70%),
+    radial-gradient(34% 55% at 55% 75%, rgba(212, 201, 184, 0.45), transparent 70%),
+    radial-gradient(30% 55% at 90% 25%, rgba(138, 148, 112, 0.18), transparent 70%);
+  filter: blur(20px);
+}
+.catalogo__indice ul { position: relative; z-index: 1; }
 
 .catalogo__indice ul {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
 }
+.catalogo__indice li { display: flex; }
 
 .catalogo__atalho {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas: "num seta" ". ." "nome nome" "cont cont";
+  row-gap: 0.4rem;
+  min-height: 19rem;
+  padding: var(--space-lg);
+  /* vidro claro (11/12/2026, João: "quero o card meio em vidro") */
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(250, 248, 244, 0.42) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(46, 50, 36, 0.07);
+  color: var(--color-forest);
+  position: relative;
+  isolation: isolate;
+  /* hover suave (11/12/2026, João): 0,6 s com a curva de saída do DS */
+  transition: border-color var(--hover-suave), transform var(--hover-suave), box-shadow var(--hover-suave);
+}
+/* degradê não anima de um pro outro (o navegador troca de uma vez):
+   o vidro mais claro do hover é uma camada que só muda a opacidade */
+.catalogo__atalho::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 248, 244, 0.7) 100%);
+  opacity: 0;
+  transition: opacity var(--hover-suave);
+  pointer-events: none;
+}
+.catalogo__atalho:hover::after,
+.catalogo__atalho:focus-visible::after { opacity: 1; }
+.catalogo__atalho-icone {
+  grid-area: num;
+  justify-self: start;
+  display: inline-grid;
+  place-items: center;
+  width: 4.8rem; height: 4.8rem;
+  border-radius: 1.4rem;
+  /* quadrado de vidro (referência do João, 11/12/2026): fundo translúcido,
+     fio claro e brilho no topo; o ícone é traço fino */
+  color: var(--color-primary);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9) 0%, rgba(240, 235, 225, 0.55) 100%);
+  border: 1px solid rgba(46, 50, 36, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px rgba(46, 50, 36, 0.06);
+  position: relative;
+  isolation: isolate;
+  transition: color var(--hover-suave), border-color var(--hover-suave), box-shadow var(--hover-suave);
+}
+.catalogo__atalho-icone::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(74, 82, 51, 0.9) 0%, rgba(46, 50, 36, 0.94) 100%);
+  opacity: 0;
+  transition: opacity var(--hover-suave);
+}
+.catalogo__atalho:hover .catalogo__atalho-icone::before,
+.catalogo__atalho:focus-visible .catalogo__atalho-icone::before { opacity: 1; }
+.catalogo__atalho-icone svg { width: 2.2rem; height: 2.2rem; display: block; }
+.catalogo__atalho-nome {
+  grid-area: nome;
+  margin-top: var(--space-lg);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  letter-spacing: var(--tracking-snug);
+}
+.catalogo__atalho-cont {
+  grid-area: cont;
+  font-size: var(--text-sm);
+  color: var(--color-mid);
+  transition: color var(--transition-base);
+}
+.catalogo__atalho-seta {
+  grid-area: seta;
+  align-self: start;
   display: inline-flex;
   align-items: center;
-  padding: 0.8rem 1.5rem;
+  justify-content: center;
+  width: 3.6rem; height: 3.6rem;
+  border-radius: 50%;
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--color-deep);
-  border: 1px solid rgba(46, 50, 36, 0.22);
-  border-radius: var(--radius-pill);
-  transition: background var(--transition-base), border-color var(--transition-base), color var(--transition-base);
+  /* mesma seta de vidro dos botões (Css/botoes.css, .botao--escuro) */
+  color: var(--color-white);
+  background: linear-gradient(145deg, rgba(74, 82, 51, 0.9) 0%, rgba(46, 50, 36, 0.94) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 18px rgba(46, 50, 36, 0.2);
+  transition: background var(--transition-base), box-shadow var(--transition-base);
 }
+.catalogo__atalho-seta i { transform: rotate(-45deg); transition: transform var(--hover-suave); }
 
-.catalogo__atalho:hover { background: var(--color-deep); border-color: var(--color-deep); color: var(--color-white); }
+/* hover e card ativo suaves (11/12/2026, João): o card não vira verde; ele
+   sobe 3 px, o vidro clareia, o fio ganha um tom de sálvia e a sombra abre.
+   O destaque fica no ícone e na seta, que ganham o vidro verde-escuro. */
+.catalogo__atalho:hover,
+.catalogo__atalho:focus-visible {
+  border-color: rgba(138, 148, 112, 0.35);
+  transform: translateY(-3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 40px -18px rgba(46, 50, 36, 0.28);
+}
+.catalogo__atalho:active { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 20px -12px rgba(46, 50, 36, 0.3); }
+.catalogo__atalho:hover .catalogo__atalho-icone,
+.catalogo__atalho:focus-visible .catalogo__atalho-icone {
+  color: var(--color-white);
+  border-color: rgba(46, 50, 36, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(46, 50, 36, 0.18);
+}
+/* a seta segue verde e só gira pra baixo (o atalho desce até a frente) */
+.catalogo__atalho:hover .catalogo__atalho-seta i,
+.catalogo__atalho:focus-visible .catalogo__atalho-seta i { transform: rotate(90deg); }
 .catalogo__atalho:focus-visible { outline: 2px solid var(--color-mid); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo__atalho, .catalogo__atalho::after, .catalogo__atalho-seta, .catalogo__atalho-seta i, .catalogo__atalho-icone, .catalogo__atalho-icone::before { transition: none; }
+  .catalogo__atalho:hover, .catalogo__atalho:focus-visible { transform: none; }
+}
 
 /* ---------- Frente ---------- */
 .catalogo__grupo { scroll-margin-top: 10rem; }
@@ -74,75 +207,153 @@
   color: var(--color-sage);
 }
 
-/* ---------- Grade: 2 por linha ---------- */
+/* ---------- Grade: 3 por linha, cartão mais baixo (11/12/2026) ----------
+   João: "o usuário é preguiçoso", a frente de 12 serviços pedia 3,5 telas no
+   computador e 6,4 no celular. Cartão 4:3 em 3 colunas (era 2 colunas e
+   meia tela por cartão), descrição numa linha, véu mais leve. */
 .catalogo__grade {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-lg);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
 }
+.catalogo__grade--duas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
-/* ímpar: o último ocupa a linha toda */
-.catalogo__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
-
-/* ---------- Tamanho do cartão da vitrine nesta página ---------- */
 .catalogo__grade .catalogo__cartao {
   height: 100%;
   min-height: 0;
   aspect-ratio: 4 / 3;
 }
+.catalogo__grade--duas .catalogo__cartao { aspect-ratio: 16 / 9; }
 
-.catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 21 / 9; }
+/* véu mais leve: só o terço de baixo escurece, onde mora o texto */
+.catalogo__grade .vitrine__cartao::after {
+  background: linear-gradient(to top, rgba(30, 37, 24, 0.82) 0%, rgba(30, 37, 24, 0.45) 30%, rgba(30, 37, 24, 0.08) 52%, rgba(30, 37, 24, 0) 64%);
+}
 
-/* texto do cartão nesta página: hierarquia clara sobre a foto
-   (selo da sigla vem do vitrine.css, nome forte e curto, linha discreta, seta cheia) */
 .catalogo__grade .vitrine__texto {
-  padding: var(--space-xl);
+  padding: var(--space-lg);
   text-shadow: 0 1px 1.6rem rgba(20, 25, 16, 0.35);
 }
+.catalogo__grade .vitrine__selo { margin-bottom: 0.6rem; }
+.catalogo__grade .vitrine__nome { max-width: 24ch; } /* tipo vem do vitrine.css, igual a Projetos */
 
-.catalogo__grade .vitrine__nome { max-width: 22ch; } /* tipo vem do vitrine.css, igual a Projetos */
-
+/* descrição numa linha (o texto inteiro fica no title do cartão) */
 .catalogo__grade .vitrine__linha {
-  max-width: 42ch;
-  color: rgba(255, 255, 255, 0.78);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  margin-top: 0.4rem;
+  max-width: none;
+  color: rgba(255, 255, 255, 0.8);
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* seta: o mesmo vidro e tamanho da home e dos cards de Projetos (Css/vitrine.css) */
+/* ---------- "Pedir orçamento pelo WhatsApp" (11/12/2026) ----------
+   O clique abre o WhatsApp, mas nada dizia isso (só o link no rodapé do
+   navegador). No hover a frase toma o lugar da descrição, no mesmo espaço
+   (nada pula). No celular, sem hover, o círculo mostra o ícone do WhatsApp. */
+.catalogo__rodape { display: grid; margin-top: 0.4rem; }
+.catalogo__rodape > * { grid-area: 1 / 1; }
+.catalogo__grade .catalogo__rodape .vitrine__linha { margin-top: 0; }
+.catalogo__pedir {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-body);
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(0.4rem);
+}
+.catalogo__pedir .fa-whatsapp { transform: none; }
+.catalogo__rodape .vitrine__linha,
+.catalogo__pedir { transition: opacity var(--hover-card), transform var(--hover-card); }
+.catalogo__grade { --hover-card: 500ms var(--ease-movimento); }
+
+.catalogo__seta-zap { display: none; }
 
 @media (hover: hover) {
   .catalogo__grade .catalogo__cartao:hover .vitrine__seta { background: linear-gradient(145deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.16) 100%); color: var(--color-white); }
   .catalogo__grade .catalogo__cartao:hover .vitrine__seta i { transform: rotate(0deg); }
+  .catalogo__cartao:hover .catalogo__rodape .vitrine__linha,
+  .catalogo__cartao:focus-visible .catalogo__rodape .vitrine__linha { opacity: 0; transform: translateY(-0.4rem); }
+  .catalogo__cartao:hover .catalogo__pedir,
+  .catalogo__cartao:focus-visible .catalogo__pedir { opacity: 1; transform: none; }
+}
+@media (hover: none) {
+  .catalogo__seta-icone { display: none; }
+  .catalogo__seta-zap { display: inline-block; }
+  .catalogo__grade .vitrine__seta i.catalogo__seta-zap { transform: none; }
 }
 
-/* ---------- Computador pequeno ---------- */
-@media (max-width: 1279px) {
-  .catalogo__grade .catalogo__cartao { aspect-ratio: 1 / 1; }
-  .catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 16 / 9; }
-  .catalogo__grade .vitrine__texto { padding: var(--space-lg); }
+/* ---------- Frente longa: "Ver todos" ----------
+   Só esconde com JS ligado (classe js-catalogo no <html>, posta no <head>):
+   sem JS aparece tudo. Computador: 6 primeiros; celular: 3. */
+.catalogo__mais-linha { display: none; justify-content: center; margin-top: var(--space-xl); }
+.js-catalogo .catalogo__grupo--muito .catalogo__mais-linha { display: flex; }
+.js-catalogo .catalogo__grupo--muito:not(.is-aberto) .catalogo__item:nth-child(n+7) { display: none; }
+.catalogo__mais.botao .botao__icone i,
+.catalogo__mais.botao:hover .botao__icone i:not(.fa-brands) { transform: rotate(90deg); } /* ↓ */
+.catalogo__grupo.is-aberto .catalogo__mais.botao .botao__icone i,
+.catalogo__grupo.is-aberto .catalogo__mais.botao:hover .botao__icone i:not(.fa-brands) { transform: rotate(-90deg); } /* ↑ */
+/* os que acabaram de abrir entram com um fade curto */
+.catalogo__grupo.is-aberto .catalogo__item { animation: catalogo-entra 500ms var(--ease-movimento) both; }
+@keyframes catalogo-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .catalogo__rodape .vitrine__linha, .catalogo__pedir { transition: none; }
+  .catalogo__grupo.is-aberto .catalogo__item { animation: none; }
 }
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1023px) {
-  /* o botão de voltar desce pro canto: no meio da tela ele cobria o texto */
-  .btn-back.catalogo-voltar { top: auto; bottom: 2rem; transform: none; }
-  .catalogo__grade .catalogo__cartao { aspect-ratio: 4 / 5; }
+  .catalogo__indice ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalogo__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 2 colunas: o último de uma frente ímpar ocupa a linha toda */
+  .catalogo__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 16 / 9; }
 }
 
 /* ---------- Celular ---------- */
 @media (max-width: 767px) {
   .catalogo { padding: var(--space-2xl) 0 var(--space-3xl); }
-  .catalogo__indice { margin-bottom: var(--space-2xl); }
+  .catalogo__indice { margin-bottom: var(--space-3xl); }
+  .catalogo__indice ul { gap: var(--space-sm); }
+  .catalogo__atalho { min-height: 15rem; padding: var(--space-md); }
+  .catalogo__atalho-nome { margin-top: var(--space-md); }
+  .catalogo__atalho-seta { width: 3.4rem; height: 3.4rem; } /* = ícone do botão */
+  .catalogo__atalho-icone { width: 4.2rem; height: 4.2rem; border-radius: 1.2rem; }
+  .catalogo__atalho-icone svg { width: 2rem; height: 2rem; }
   .catalogo__grupo + .catalogo__grupo { margin-top: var(--space-3xl); }
   .catalogo__cabeca { flex-wrap: wrap; column-gap: var(--space-sm); row-gap: var(--space-2xs); margin-bottom: var(--space-lg); }
   .catalogo__contagem { margin-left: 0; flex-basis: 100%; }
-  .catalogo__grade { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); }
+  .catalogo__grade, .catalogo__grade--duas { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
   .catalogo__grade .catalogo__cartao,
-  .catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 4 / 5; }
+  .catalogo__grade--duas .catalogo__cartao,
+  .catalogo__item:last-child:nth-child(odd) .catalogo__cartao { aspect-ratio: 4 / 3; }
+  .catalogo__grade .vitrine__texto { padding: var(--space-md); }
+  /* celular: frente com mais de 3 mostra 3 e o botão */
+  .js-catalogo .catalogo__grupo--longo .catalogo__mais-linha { display: flex; margin-top: var(--space-lg); }
+  .js-catalogo .catalogo__grupo--longo:not(.is-aberto) .catalogo__item:nth-child(n+4) { display: none; }
+  .catalogo__mais { width: 100%; justify-content: space-between; }
 }
+
+/* celular bem estreito: 1 por linha */
+@media (max-width: 359px) {
+  .catalogo__indice ul { grid-template-columns: minmax(0, 1fr); }
+  .catalogo__atalho { min-height: 0; }
+}
+
+/* Botão de voltar no canto de baixo em toda largura: no meio da tela ele
+   cobria o texto e, com a hero de foto (11/12/2026), o título */
+.btn-back.catalogo-voltar { top: auto; bottom: 2rem; transform: none; }
+.btn-back.catalogo-voltar:hover { transform: translateX(-3px); }
+/* na hero (igual à da home) o botão some: ele cobria o "Mato Grosso, Brasil";
+   aparece quando a hero já foi quase toda coberta (Serviços, 11/12/2026) */
+.btn-back.catalogo-voltar { transition: opacity var(--transition-base), background var(--transition-base), border-color var(--transition-base), transform var(--transition-fast); }
+.btn-back.catalogo-voltar.is-escondido { opacity: 0; pointer-events: none; }
