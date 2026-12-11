@@ -454,9 +454,9 @@ button {
   flex-direction: column;
   overflow-y: auto;
   border-radius: var(--radius-lg);
-  background: linear-gradient(160deg, rgba(46, 54, 38, 0.62) 0%, rgba(18, 22, 15, 0.72) 100%);
-  -webkit-backdrop-filter: blur(28px) saturate(150%);
-  backdrop-filter: blur(28px) saturate(150%);
+  background: linear-gradient(160deg, rgba(46, 54, 38, 0.30) 0%, rgba(18, 22, 15, 0.42) 100%); /* mais transparente (João, 11/12) */
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2.4rem 6.4rem rgba(8, 10, 6, 0.45);
   opacity: 0;

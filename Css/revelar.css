@@ -86,3 +86,38 @@
   [data-revelar],
   [data-revelar] * { transition: none !important; }
 }
+
+/* Celular (11/12/2026, João: "piscando e as coisas demoram para aparecer").
+   Entrada mais curta (0,65 s em vez de 1 s), atrasos menores e sem o desfoque
+   (filter: blur pesa no celular e fazia o texto tremer ao entrar). */
+@media (max-width: 767px) {
+  :root { --dur-revelar: 0.65s; }
+
+  .revelar-on [data-revelar]:not(.rv-fim) .rv-linha-in {
+    transition-delay: calc(0.05s + var(--linha, 0) * 0.06s);
+  }
+
+  .revelar-on [data-revelar]:not(.rv-fim) .overline,
+  .revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] {
+    transition:
+      opacity var(--dur-revelar) var(--ease-saida),
+      transform var(--dur-revelar) var(--ease-saida);
+  }
+
+  .revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] { transition-delay: 0.15s; }
+
+  .revelar-on [data-revelar]:not(.is-revelado) .overline,
+  .revelar-on [data-revelar]:not(.is-revelado) [data-revelar-suave] {
+    filter: none;
+    transform: translateY(1rem);
+  }
+
+  .revelar-on [data-revelar]:not(.rv-fim) [data-revelar-item] {
+    transition-delay: calc(0.08s + var(--ordem, 0) * 0.06s);
+  }
+
+  .revelar-on [data-revelar]:not(.rv-fim) .casos__foto {
+    transition: clip-path 0.8s var(--ease-saida);
+    transition-delay: calc(0.08s + var(--ordem, 0) * 0.06s);
+  }
+}

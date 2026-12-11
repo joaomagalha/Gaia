@@ -69,7 +69,10 @@
       // terminada a entrada, devolve as transições de hover de cada card
       setTimeout(() => e.target.classList.add('rv-fim'), 2200);
     });
-  }, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+    // (11/12/2026, João: "as coisas demoram para aparecer" no celular) antes era
+  // 20% do bloco visível: num bloco de 1.200 px (cards de Projetos) o conteúdo
+  // ficava escondido já na tela. Agora entra quando o topo passa de 92% da tela.
+  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
 
   blocos.forEach((b) => obs.observe(b));
 })();

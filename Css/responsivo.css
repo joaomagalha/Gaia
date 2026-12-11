@@ -264,3 +264,25 @@
   position: absolute;
   inset: -1.5rem;
 }
+
+/* O que fazemos no celular (11/12/2026, João: "está piscando"): na troca de
+   serviço o título que sai e o que entra se cruzavam no mesmo lugar e, em
+   celular mais lento, apareciam os dois embaralhados. Agora o que sai some
+   rápido (0,3 s) e o novo só começa a subir depois disso. */
+@media (max-width: 767px) {
+  .servicos__item.is-saindo .servicos__linha > span {
+    transition: transform 0.3s cubic-bezier(0.6, 0, 0.8, 0.2);
+  }
+  .servicos__item.is-ativo .servicos__linha > span {
+    transition: transform 0.6s var(--mapa-ease) calc(0.3s + var(--i, 0) * 0.05s);
+  }
+  .servicos__item.is-ativo .servicos__item-desc,
+  .servicos__item.is-ativo .servicos__cta {
+    transition: opacity 0.45s var(--mapa-ease) 0.45s, transform 0.6s var(--mapa-ease) 0.45s;
+  }
+  .servicos__item.is-ativo .servicos__cta { transition-delay: 0.5s; }
+  .servicos__item.is-saindo .servicos__item-desc,
+  .servicos__item.is-saindo .servicos__cta {
+    transition: opacity 0.15s ease;
+  }
+}
