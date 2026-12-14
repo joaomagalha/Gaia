@@ -67,6 +67,37 @@
     sinais.forEach((ev) => window.removeEventListener(ev, vai));
     comecar();
   };
+  // Baixar antes, montar depois (14/12/2026, João: "a maquete ainda demora
+  // para carregar"). Depois do "load", em tempo ocioso, o navegador só BAIXA
+  // os arquivos da maquete (three.js, céu e texturas) pro cache, em baixa
+  // prioridade; não monta nada, então não trava a página. Na 1ª rolagem a
+  // montagem acha tudo pronto. Mesmas URLs que o montar() usa.
+  function preBaixar() {
+    if (!temWebgl || location.protocol === 'file:') return;
+    const mapa = document.querySelector('script[type="importmap"]');
+    let imp = {};
+    try { imp = JSON.parse(mapa.textContent).imports || {}; } catch (e) { return; }
+    const ext = imp['three/addons/'] || '';
+    const tam = celular ? '-512' : '';
+    const M = 'Imagens/Maquete/';
+    [
+      imp.three,
+      ext + 'controls/OrbitControls.js',
+      ext + 'loaders/RGBELoader.js',
+      ext + 'utils/BufferGeometryUtils.js',
+      ext + 'geometries/RoundedBoxGeometry.js',
+      M + 'ceu-entardecer-512.hdr',
+      M + 'folhas.webp',
+      M + `grama-cor${tam}.webp`, M + `grama-normal${tam}.webp`,
+      M + `solo-cor${tam}.webp`, M + `solo-normal${tam}.webp`, M + 'casca-cor.webp',
+    ].forEach((url) => {
+      if (url && !comecou) fetch(url, { priority: 'low', mode: 'cors', credentials: 'same-origin' }).catch(() => {});
+    });
+  }
+  const ocioso = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
+  if (document.readyState === 'complete') ocioso(preBaixar);
+  else window.addEventListener('load', () => ocioso(preBaixar), { once: true });
+
   if (window.scrollY > 0 || location.hash) vai();
   else {
     sinais.forEach((ev) => window.addEventListener(ev, vai, { once: true, passive: true }));
@@ -1273,11 +1304,13 @@
     // ---------- Câmera: segue o scroll; arrastar gira ----------
     const foco = new THREE.Vector3(0, -1, 0);
     const focoAlvo = new THREE.Vector3();
-    const FOCOS = [
-      [0, -1, 0], [0, -0.9, 0], [-1.5, -0.8, -1], [0.5, -0.9, 1], [1.5, -0.8, -2], [-0.5, -0.4, 0.5], [0, -1.1, 0],
-    ];
-    // Aproximação da câmera por etapa (1 = enquadra a maquete toda; menor = mais perto)
-    const ZOOMS = [1.1, 1.0, 0.92, 0.9, 0.9, 0.96, 1.05].map((z) => (mobile ? Math.max(z, 0.96) : z));
+    // Maquete parada no lugar (14/12/2026, João: "ela se move pra cima e para
+    // baixo quando vou scrollando"). Cada etapa tinha foco e zoom próprios e a
+    // câmera deslizava até eles, mudando a altura da maquete na tela. Agora o
+    // foco é o centro e o zoom é um só em todas as etapas; a etapa muda só o
+    // ângulo (e os nomes destacam a área). Antes: scratchpad servicos-3d-antes-foco.js.
+    const FOCOS = Array.from({ length: 7 }, () => [0, -0.9, 0]);
+    const ZOOMS = Array.from({ length: 7 }, () => 1.0);
     // Sem botão de zoom (10/12/2026, João): a câmera só segue o scroll e o arrastar
     const vistaGeral = false;
     // No celular a câmera fica mais alta: a tela em pé tem altura sobrando e a
@@ -1625,10 +1658,7 @@
         if (ativa === 6 && !reduzir) orbita += dt * 0.07;
         else orbita = Math.atan2(Math.sin(orbita), Math.cos(orbita)) * (1 - Math.min(1, dt * 1.5));
         const angAlvo = reduzir ? 0.95 : 0.55 + prog * 1.25 + orbita;
-        // Zoom por etapa + aproximação contínua dentro dela (suavizada), nunca para
-        const local = THREE.MathUtils.clamp(prog * 6 - (ativa - 1), 0, 1);
-        const suave = local * local * (3 - 2 * local);
-        const push = ativa >= 1 && ativa <= 5 && !reduzir && !vistaGeral ? 1 - 0.06 * suave : 1;
+        const push = 1; // sem aproximação dentro da etapa (maquete parada)
         const f = FOCOS[Math.min(ativa, 6)];
         focoAlvo.set(f[0], f[1], f[2]);
         const raioAlvo = raioQueCabe(angAlvo, ELEV, focoAlvo, raioBase() * (vistaGeral ? 1.1 : ZOOMS[Math.min(ativa, 6)]) * push);
