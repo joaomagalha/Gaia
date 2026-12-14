@@ -32,8 +32,8 @@
   <link rel="preload" href="Fontes/montserrat-var-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="Fontes/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="Css/fonts.css?v=2">
   <link rel="stylesheet" href="Css/variables.css?v=20261214a">
-  <link rel="stylesheet" href="Css/style.css?v=20261214c">
-  <link rel="stylesheet" href="Css/responsivo.css?v=20261214a">
+  <link rel="stylesheet" href="Css/style.css?v=20261214d">
+  <link rel="stylesheet" href="Css/responsivo.css?v=20261214b">
   <link rel="stylesheet" href="Css/rodape-caixa.css?v=16">
   <link rel="stylesheet" href="Css/servicos-prancha.css?v=20261209b">
   <link rel="stylesheet" href="Css/relatos.css?v=14">
@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="Css/secoes-altura.css?v=9">
   <link rel="stylesheet" href="Css/botoes.css?v=3">
   <link rel="stylesheet" href="Css/movimento.css?v=3">
-  <link rel="stylesheet" href="Css/revelar.css?v=2">
+  <link rel="stylesheet" href="Css/revelar.css?v=4">
 
   <link rel="icon" href="Imagens/Logo/favicon.png" type="image/png">
 
@@ -171,9 +171,9 @@
       <div class="servicos__pin">
 
         <div class="servicos__lado">
-          <div class="servicos__cabeca">
+          <div class="servicos__cabeca" data-revelar>
             <p class="overline">O que fazemos</p>
-            <p class="servicos__contador" aria-hidden="true"><span class="servicos__contador-janela"><span class="servicos__contador-trilho"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span></span><span class="servicos__contador-total">/ 06</span></p>
+            <p class="servicos__contador" aria-hidden="true" data-revelar-suave><span class="servicos__contador-janela"><span class="servicos__contador-trilho"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span></span></span><span class="servicos__contador-total">/ 06</span></p>
             <h2 class="servicos__titulo" id="servicos-titulo">O que fazemos: cada serviço é uma camada da sua propriedade.</h2>
           </div>
 
@@ -270,6 +270,13 @@
 
         <!-- Mapa ilustrativo: cada serviço acende uma camada (data-ativa na seção) -->
         <div class="servicos__mapa" aria-hidden="true">
+          <!-- Foto da maquete pronta (14/12/2026, João: "a maquete demora para
+               aparecer"): aparece na hora, no lugar do vazio, e o 3D entra por
+               cima quando termina de montar. Gerada do próprio 3D, etapa 1. -->
+          <picture>
+            <source media="(max-width: 767px)" srcset="Imagens/Maquete/poster-cel.webp" width="487" height="643">
+            <img class="servicos__poster" src="Imagens/Maquete/poster-desk.webp" width="1806" height="1575" alt="" loading="lazy" decoding="async">
+          </picture>
           <div class="servicos__3d" id="servicos3d"></div>
           <svg class="mapa" viewBox="0 0 800 760" preserveAspectRatio="xMidYMid meet" focusable="false">
             <defs>
@@ -842,12 +849,12 @@
   <script src="Js/servicos.js?v=20261211a"></script>
   <script src="Js/sobre.js?v=20261207b"></script>
   <script src="Js/processo.js?v=20261209c"></script>
-  <script src="Js/servicos-3d.js?v=20261214c"></script>
+  <script src="Js/servicos-3d.js?v=20261214d"></script>
   <script src="Js/main.js?v=20261211c"></script>
   <script src="Js/nav-pilula.js?v=12"></script>
   <script src="Js/casos.js?v=1" defer></script>
   <script src="Js/relatos.js?v=8" defer></script>
-  <script src="Js/revelar.js?v=2" defer></script>
+  <script src="Js/revelar.js?v=3" defer></script>
 </body>
 
 </html>

@@ -7,7 +7,17 @@
    1 s, curva --ease-saida. Só vale com html.revelar-on (posto pelo JS):
    sem JS ou com "reduzir movimento" nada fica escondido.
    O Sobre fica de fora (João pediu sem efeito ao rolar, 10/12/2026).
+
+   Editorial (14/12/2026, João: "efeito dos elementos aparecendo bem mais
+   profissional", escolheu a direção editorial):
+   - ritmo: rótulo → título (linhas a cada 120 ms) → texto → botão, em cascata;
+   - texto sobe só 12 px; o desfoque fica só no computador;
+   - fotos de Soluções e Projetos abrem com cortina de baixo pra cima e um
+     zoom saindo (a moldura não mexe: sem salto de layout);
+   - 1,1 s no computador, 0,7 s no celular. Backup: scratchpad antes-editorial/.
    =================================================================== */
+
+:root { --dur-revelar: 1.1s; --dur-foto: 1.5s; }
 
 /* ---------- título em máscara ---------- */
 .rv-linha {
@@ -22,7 +32,7 @@
 
 .revelar-on [data-revelar]:not(.rv-fim) .rv-linha-in {
   transition: transform var(--dur-revelar) var(--ease-saida);
-  transition-delay: calc(0.1s + var(--linha, 0) * 0.09s);
+  transition-delay: calc(0.12s + var(--linha, 0) * 0.12s);
 }
 
 .revelar-on [data-revelar]:not(.is-revelado) .rv-linha-in {
@@ -39,13 +49,13 @@
 }
 
 .revelar-on [data-revelar]:not(.rv-fim) .overline { transition-delay: 0s; }
-.revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] { transition-delay: 0.35s; }
+.revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] { transition-delay: calc(0.4s + var(--suave, 0) * 0.12s); }
 
 .revelar-on [data-revelar]:not(.is-revelado) .overline,
 .revelar-on [data-revelar]:not(.is-revelado) [data-revelar-suave] {
   opacity: 0;
-  transform: translateY(1.6rem);
-  filter: blur(4px);
+  transform: translateY(1.2rem);
+  filter: blur(3px);
 }
 
 /* ---------- cards em cascata ---------- */
@@ -53,7 +63,7 @@
   transition:
     opacity var(--dur-revelar) var(--ease-saida),
     transform var(--dur-revelar) var(--ease-saida);
-  transition-delay: calc(0.2s + var(--ordem, 0) * 0.1s);
+  transition-delay: calc(0.2s + var(--ordem, 0) * 0.12s);
 }
 
 .revelar-on [data-revelar]:not(.is-revelado) [data-revelar-item] {
@@ -71,14 +81,46 @@
   transform: translateY(2.4rem);
 }
 
-/* foto dos cards de Projetos: abre de baixo pra cima */
-.revelar-on [data-revelar]:not(.rv-fim) .casos__foto {
-  transition: clip-path 1.2s var(--ease-saida);
-  transition-delay: calc(0.25s + var(--ordem, 0) * 0.1s);
+/* cartões com foto (Soluções e Projetos): o cartão inteiro abre como uma
+   cortina de baixo pra cima, sem fade, e a foto dentro sai de um zoom.
+   A moldura não muda de tamanho: sem salto de layout. */
+.revelar-on [data-revelar]:not(.rv-fim) .vitrine__cartao[data-revelar-item],
+.revelar-on [data-revelar]:not(.rv-fim) .casos__cartao[data-revelar-item] {
+  transition: clip-path var(--dur-foto) var(--ease-saida);
+  transition-delay: calc(0.25s + var(--ordem, 0) * 0.12s);
 }
 
-.revelar-on [data-revelar]:not(.is-revelado) .casos__foto {
-  clip-path: inset(100% 0 0 0);
+.revelar-on [data-revelar]:not(.is-revelado) .vitrine__cartao[data-revelar-item] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0 round var(--radius-lg));
+}
+
+.revelar-on [data-revelar]:not(.is-revelado) .casos__cartao[data-revelar-item] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0 0 0 round var(--radius-md));
+}
+
+.revelar-on [data-revelar].is-revelado:not(.rv-fim) .vitrine__cartao[data-revelar-item] {
+  clip-path: inset(0 0 0 0 round var(--radius-lg));
+}
+
+.revelar-on [data-revelar].is-revelado:not(.rv-fim) .casos__cartao[data-revelar-item] {
+  clip-path: inset(0 0 0 0 round var(--radius-md));
+}
+
+.revelar-on [data-revelar]:not(.rv-fim) .vitrine__foto,
+.revelar-on [data-revelar]:not(.rv-fim) .casos__foto img {
+  transition:
+    transform calc(var(--dur-foto) + 0.4s) var(--ease-saida),
+    filter 0.9s ease;
+  transition-delay: calc(0.25s + var(--ordem, 0) * 0.12s);
+}
+
+.revelar-on [data-revelar]:not(.is-revelado) .vitrine__foto,
+.revelar-on [data-revelar]:not(.is-revelado) .casos__foto img {
+  transform: scale(1.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -91,10 +133,10 @@
    Entrada mais curta (0,65 s em vez de 1 s), atrasos menores e sem o desfoque
    (filter: blur pesa no celular e fazia o texto tremer ao entrar). */
 @media (max-width: 767px) {
-  :root { --dur-revelar: 0.65s; }
+  :root { --dur-revelar: 0.7s; --dur-foto: 1s; }
 
   .revelar-on [data-revelar]:not(.rv-fim) .rv-linha-in {
-    transition-delay: calc(0.05s + var(--linha, 0) * 0.06s);
+    transition-delay: calc(0.05s + var(--linha, 0) * 0.07s);
   }
 
   .revelar-on [data-revelar]:not(.rv-fim) .overline,
@@ -104,20 +146,22 @@
       transform var(--dur-revelar) var(--ease-saida);
   }
 
-  .revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] { transition-delay: 0.15s; }
+  .revelar-on [data-revelar]:not(.rv-fim) [data-revelar-suave] { transition-delay: calc(0.18s + var(--suave, 0) * 0.07s); }
 
   .revelar-on [data-revelar]:not(.is-revelado) .overline,
   .revelar-on [data-revelar]:not(.is-revelado) [data-revelar-suave] {
     filter: none;
-    transform: translateY(1rem);
+    transform: translateY(1.2rem);
   }
 
   .revelar-on [data-revelar]:not(.rv-fim) [data-revelar-item] {
-    transition-delay: calc(0.08s + var(--ordem, 0) * 0.06s);
+    transition-delay: calc(0.08s + var(--ordem, 0) * 0.07s);
   }
 
-  .revelar-on [data-revelar]:not(.rv-fim) .casos__foto {
-    transition: clip-path 0.8s var(--ease-saida);
-    transition-delay: calc(0.08s + var(--ordem, 0) * 0.06s);
+  .revelar-on [data-revelar]:not(.rv-fim) .vitrine__cartao[data-revelar-item],
+  .revelar-on [data-revelar]:not(.rv-fim) .casos__cartao[data-revelar-item],
+  .revelar-on [data-revelar]:not(.rv-fim) .vitrine__foto,
+  .revelar-on [data-revelar]:not(.rv-fim) .casos__foto img {
+    transition-delay: calc(0.1s + var(--ordem, 0) * 0.07s);
   }
 }

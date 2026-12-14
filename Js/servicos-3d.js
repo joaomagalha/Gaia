@@ -94,6 +94,10 @@
       if (url && !comecou) fetch(url, { priority: 'low', mode: 'cors', credentials: 'same-origin' }).catch(() => {});
     });
   }
+  // Começar antes do "load" (na foto do hero, ou foto + fontes) foi testado
+  // em 14/12/2026 e derrubou o PageSpeed (LCP 5 s → 10,5 s): o download
+  // disputava a fonte do botão do hero. Fica no "load"; o vazio enquanto a
+  // maquete monta agora é coberto pela foto dela (.servicos__poster).
   const ocioso = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300));
   if (document.readyState === 'complete') ocioso(preBaixar);
   else window.addEventListener('load', () => ocioso(preBaixar), { once: true });
@@ -1607,6 +1611,10 @@
     }
 
     let ultimaSombra = 0;
+    // 1º quadro visível já no lugar final (câmera e camadas), igual à foto da
+    // maquete que fica embaixo enquanto o 3D carrega: assim a troca não pula
+    // (14/12/2026)
+    let encaixar = true;
     function quadro() {
       rodando = false;
       if (!visivel) return;
@@ -1621,7 +1629,7 @@
       let mudou = false, terminou = false;
       camadas.forEach((c) => {
         const antes = c.t;
-        if (reduzir) c.t = c.alvo;
+        if (reduzir || encaixar) c.t = c.alvo;
         else c.t += (c.alvo - c.t) * Math.min(1, dt * (c.alvo > c.t ? 1.25 : 3));
         if (Math.abs(c.t - c.alvo) < 0.0005) c.t = c.alvo;
         if (c.t !== antes || c.primeira === undefined) {
@@ -1662,7 +1670,7 @@
         const f = FOCOS[Math.min(ativa, 6)];
         focoAlvo.set(f[0], f[1], f[2]);
         const raioAlvo = raioQueCabe(angAlvo, ELEV, focoAlvo, raioBase() * (vistaGeral ? 1.1 : ZOOMS[Math.min(ativa, 6)]) * push);
-        const k = reduzir ? 1 : Math.min(1, dt * 1.6);
+        const k = reduzir || encaixar ? 1 : Math.min(1, dt * 1.6);
         let d = angAlvo - ang;
         d = Math.atan2(Math.sin(d), Math.cos(d));
         ang += d * k;
@@ -1684,6 +1692,7 @@
       uSolVista.value.copy(sol.position).normalize().transformDirection(camera.matrixWorldInverse);
 
       desenhar();
+      encaixar = false;
       loop();
     }
 

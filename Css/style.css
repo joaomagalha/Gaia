@@ -1313,7 +1313,30 @@ button {
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 1.2s var(--mapa-ease);
+  /* 1,2 s → 0,4 s (14/12/2026): a foto da maquete já está embaixo, igual ao
+     1º quadro do 3D, então a troca pode ser rápida */
+  transition: opacity 0.4s var(--mapa-ease);
+}
+
+/* Foto da maquete pronta: ocupa o lugar do 3D enquanto ele monta. Some só
+   depois que o 3D terminou de aparecer por cima. Se o 3D falhar, sai junto
+   com o vai-3d e o mapa antigo (SVG) volta. */
+.servicos__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--mapa-ease);
+}
+
+.servicos__mapa.vai-3d .servicos__poster { opacity: 1; }
+
+.servicos__mapa.tem-3d .servicos__poster {
+  opacity: 0;
+  transition-delay: 0.5s;
 }
 
 .servicos__3d canvas {

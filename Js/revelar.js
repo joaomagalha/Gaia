@@ -57,6 +57,8 @@
   // cascata dos itens de cada bloco
   blocos.forEach((b) => {
     b.querySelectorAll('[data-revelar-item]').forEach((it, i) => it.style.setProperty('--ordem', i));
+    // texto e botão entram um depois do outro (14/12/2026, entrada editorial)
+    b.querySelectorAll('[data-revelar-suave]').forEach((it, i) => it.style.setProperty('--suave', i));
   });
 
   document.documentElement.classList.add('revelar-on');
