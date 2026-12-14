@@ -54,19 +54,23 @@
   // 11/12/2026 (João: "demorando muito para carregar"): esperar o "load" deixava
   // a maquete refém de script de fora (o Clarity segurava o load até ~4,6 s no
   // 4G). Agora basta a foto da hero ter chegado (ou o load, o que vier antes).
+  // 14/12/2026 (PageSpeed 47, João: "quero melhorar"): a maquete montava logo
+  // depois da foto do hero, sem ninguém rolar, e travava a página (~2 s de
+  // processador no celular). Agora ela espera o primeiro sinal de uso (rolar,
+  // tocar, mover o mouse, tecla); sem nenhum em 8 s, começa do mesmo jeito.
+  // Se a página já abriu rolada (voltar, âncora), começa na hora.
   let comecou = false;
-  const vai = () => { if (!comecou) { comecou = true; comecar(); } };
-  if (document.readyState === 'complete') vai();
+  const sinais = ['scroll', 'wheel', 'touchstart', 'pointermove', 'keydown'];
+  const vai = () => {
+    if (comecou) return;
+    comecou = true;
+    sinais.forEach((ev) => window.removeEventListener(ev, vai));
+    comecar();
+  };
+  if (window.scrollY > 0 || location.hash) vai();
   else {
-    window.addEventListener('load', vai, { once: true });
-    const fotoHero = document.querySelector('.hero img');
-    if (fotoHero) {
-      if (fotoHero.complete) document.addEventListener('DOMContentLoaded', vai, { once: true });
-      else {
-        fotoHero.addEventListener('load', vai, { once: true });
-        fotoHero.addEventListener('error', vai, { once: true });
-      }
-    }
+    sinais.forEach((ev) => window.addEventListener(ev, vai, { once: true, passive: true }));
+    setTimeout(vai, 8000);
   }
 
   async function montar(THREE, OrbitControls, RGBELoader, BGU, RoundedBoxGeometry) {

@@ -40,7 +40,9 @@
   <link rel="stylesheet" href="Css/sobre-lado.css?v=14">
   <link rel="stylesheet" href="Css/processo.css?v=20261211d">
   <link rel="stylesheet" href="Css/vitrine.css?v=20261210q">
-  <link rel="stylesheet" href="Css/casos.css?v=20261211a">
+  <!-- casos.css só serve à seção Projetos, lá embaixo: carrega sem segurar o primeiro desenho (14/12/2026, desempenho).
+       A posição no documento é a mesma, então a ordem do CSS (movimento.css e revelar.css por cima) não muda. -->
+  <link rel="stylesheet" href="Css/casos.css?v=20261211a" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="Css/casos.css?v=20261211a"></noscript>
   <link rel="stylesheet" href="Css/secoes-altura.css?v=9">
   <link rel="stylesheet" href="Css/botoes.css?v=3">
   <link rel="stylesheet" href="Css/movimento.css?v=3">
@@ -840,7 +842,7 @@
   <script src="Js/servicos.js?v=20261211a"></script>
   <script src="Js/sobre.js?v=20261207b"></script>
   <script src="Js/processo.js?v=20261209c"></script>
-  <script src="Js/servicos-3d.js?v=20261211k"></script>
+  <script src="Js/servicos-3d.js?v=20261214a"></script>
   <script src="Js/main.js?v=20261211c"></script>
   <script src="Js/nav-pilula.js?v=12"></script>
   <script src="Js/casos.js?v=1" defer></script>
