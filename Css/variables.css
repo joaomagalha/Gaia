@@ -93,6 +93,11 @@
   --transition-slow: 600ms var(--ease-saida);
 }
 
-@supports (height: 100dvh) {
-  :root { --secao-altura: 100dvh; }
+/* Sem saltos ao rolar no celular (14/12/2026, João: "o site está dando leves
+   saltos ao scrollar para cima e para baixo"). Era 100dvh, que muda toda vez
+   que a barra do navegador aparece (rolando pra cima) ou some (rolando pra
+   baixo): as seções mudavam de altura e a página inteira pulava. 100svh é a
+   tela com a barra à mostra e não muda nunca. */
+@supports (height: 100svh) {
+  :root { --secao-altura: 100svh; }
 }
