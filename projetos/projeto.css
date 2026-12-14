@@ -49,210 +49,394 @@
 }
 
 /* ===================================
-   PROJETO INDIVIDUAL — estilos específicos
+   PÁGINA DE CADA PROJETO v3 (14/12/2026)
+   João: "duas seções, ficou muito espaço vazio em 3; mais profissional,
+   clean e mais criativo". Ligado à rolagem pelo Js/projeto.js:
+   1. O projeto: foto (abre de um recorte, ficha em vidro) ao lado do texto,
+      e o 1º parágrafo acende palavra por palavra (--ler, --abrir);
+   2. Etapas: a seção fica presa e as etapas passam na horizontal, com uma
+      régua que se preenche (--trilha); no fim, o cartão do WhatsApp.
+   Sem JS, com "reduzir movimento" ou abaixo de 1024 px nada fica preso.
+   Só transform, opacity e clip-path. Tipografia só por token.
 =================================== */
 
-/* Hero do projeto */
-.proj-hero {
-  position: relative;
-  height: 70vh;
-  min-height: 48rem;
-  max-height: 72rem;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-end;
+.pj-titulo {
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--weight-light);
+  color: var(--color-forest);
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-display);
 }
 
-.proj-hero__img {
+/* palco claro da home com curvas de nível, nas duas seções */
+.pj-projeto,
+.pj-trilha {
+  position: relative;
+  isolation: isolate;
+  overflow: clip; /* clip (e não hidden): o sticky continua valendo */
+  background: radial-gradient(80% 70% at 62% 52%, #F7F8F4 0%, #F3F5EF 60%, #EEF1E8 100%);
+}
+.pj-projeto::before,
+.pj-trilha__palco::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../Imagens/Texturas/curvas-de-nivel.svg") center / cover no-repeat;
+  opacity: 0.09;
+  -webkit-mask-image: radial-gradient(110% 80% at 90% 10%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(110% 80% at 90% 10%, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* ---------- 1. o projeto ---------- */
+.pj-projeto { padding: var(--space-4xl) 0 var(--space-2xl); }
+.pj-projeto__grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xl);
+}
+@media (min-width: 1024px) {
+  .pj-projeto__grade {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-3xl);
+    align-items: center;
+  }
+}
+
+.pj-foto {
+  --a: var(--abrir, 1);
+  position: relative;
+  height: min(78svh, 72rem);
+  min-height: 48rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  clip-path: inset(calc((1 - var(--a)) * 9%) calc((1 - var(--a)) * 7%) round var(--radius-lg));
+  will-change: clip-path;
+}
+.pj-foto__img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 80%; /* outro recorte que o da hero */
+  transform: scale(calc(1.16 - var(--a) * 0.1));
+  will-change: transform;
 }
-
-.proj-hero__overlay {
+.pj-foto__veu {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(18, 22, 15, 0.92) 0%,
-    rgba(18, 22, 15, 0.45) 50%,
-    rgba(18, 22, 15, 0.15) 100%
-  );
+  background: linear-gradient(0deg, rgba(16, 20, 12, 0.78) 0%, rgba(16, 20, 12, 0.4) 26%, rgba(16, 20, 12, 0) 52%);
 }
-
-.proj-hero__content {
-  position: relative;
-  z-index: 1;
-  padding-bottom: var(--space-4xl);
+.pj-ficha {
+  /* João, 14/12: a ficha numa linha só. Uma faixa de vidro, itens com divisória */
+  position: absolute;
+  left: var(--space-lg);
+  right: var(--space-lg);
+  bottom: var(--space-lg);
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-sm);
+  margin: 0;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-
-.proj-hero__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  font-size: 1.3rem;
-  font-weight: var(--weight-medium);
-  color: rgba(250, 248, 244, 0.65);
-  text-decoration: none;
-  margin-bottom: var(--space-xs);
-  transition: color var(--transition-fast);
-}
-
-.proj-hero__back:hover {
-  color: var(--color-stone);
-}
-
-.proj-hero__title {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 5vw, 5rem);
-  font-weight: 700;
+.pj-ficha__item {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column; /* rótulo em cima: alinha os três mesmo quando um valor quebra */
+  gap: 0.4rem;
+  padding: var(--space-sm) var(--space-md);
   color: var(--color-white);
-  letter-spacing: var(--tracking-snug);
-  line-height: var(--leading-display);
-  max-width: 72rem;
 }
-
-.proj-hero__loc {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 1.4rem;
-  color: rgba(250, 248, 244, 0.6);
+.pj-ficha__item + .pj-ficha__item { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.18); }
+.pj-ficha__valor {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
 }
-
-/* Conteúdo do projeto */
-.proj-content {
-  background: var(--color-white);
-  padding: var(--space-5xl) 0;
-}
-
-.proj-content__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* sem minmax o texto vazava em 320 px */
-  gap: var(--space-4xl);
-}
-
-@media (min-width: 1024px) {
-  .proj-content__grid {
-    grid-template-columns: minmax(0, 1fr) 34rem;
-    align-items: start;
-  }
-}
-
-.proj-content__main h2 {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 2.5vw, 2.6rem);
-  font-weight: var(--weight-semibold);
-  color: var(--color-forest);
-  letter-spacing: var(--tracking-snug);
-  margin-bottom: var(--space-md);
-  margin-top: var(--space-3xl);
-}
-
-.proj-content__main h2:first-child {
-  margin-top: 0;
-}
-
-.proj-content__main p {
-  font-size: var(--text-body);
-  color: var(--color-ink);
-  line-height: var(--leading-body);
-  margin-bottom: var(--space-md);
-}
-
-.proj-content__list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
-}
-
-.proj-content__list li {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-sm);
-  font-size: var(--text-body);
-  color: var(--color-ink);
-  line-height: var(--leading-body);
-}
-
-.proj-content__list li i {
-  color: var(--color-primary);
-  margin-top: 3px;
-  flex-shrink: 0;
-}
-
-/* Card lateral de detalhes */
-.proj-content__aside {
-  position: sticky;
-  top: calc(80px + var(--space-xl));
-}
-
-.proj-aside-card {
-  background: var(--color-stone);
-  border: 1px solid rgba(46, 50, 36, 0.1);
-  border-radius: var(--radius-lg);
-  padding: var(--space-2xl);
-}
-
-.proj-aside-card h3 {
-  font-family: var(--font-display);
-  font-size: 1.8rem;
-  font-weight: var(--weight-semibold);
-  color: var(--color-forest);
-  margin-bottom: var(--space-xl);
-  padding-bottom: var(--space-md);
-  border-bottom: 1px solid rgba(46, 50, 36, 0.1);
-}
-
-.proj-aside-card__list {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-}
-
-.proj-aside-card__list li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.proj-aside-card__label {
-  font-size: 1.1rem;
-  font-weight: var(--weight-semibold);
-  text-transform: uppercase;
+.pj-ficha__rotulo {
+  font-size: var(--text-detalhe);
   letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+.pj-on .pj-ficha__item {
+  opacity: 0;
+  transform: translateY(1.2rem);
+  transition: opacity 0.8s var(--ease-saida), transform 0.8s var(--ease-saida);
+  transition-delay: calc(var(--ordem, 0) * 0.09s);
+}
+.pj-on .pj-foto.is-aberta .pj-ficha__item { opacity: 1; transform: none; }
+
+.pj-ler {
+  margin-top: var(--espaco-titulo-subtitulo, 1.6rem);
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-body);
+  color: var(--color-deep);
+  text-wrap: pretty;
+}
+.pj-on .pj-ler .pj-palavra {
+  opacity: clamp(0.18, calc((var(--ler, 1) * (var(--n) + 6) - var(--i)) / 6), 1);
+}
+.pj-apoio {
+  margin-top: var(--space-md);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-mist);
+  text-wrap: pretty;
+}
+.pj-projeto .botao { margin-top: var(--space-xl); }
+
+/* ---------- 2. etapas na horizontal (refeito 14/12: "mais profissional e bonita") ---------- */
+.pj-trilha { --passo: 55svh; --marca: 3.2rem; }
+.pj-trilha__palco {
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-4xl) 0;
+}
+.pj-trilha__topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-xl);
+  margin-bottom: var(--space-2xl);
+}
+
+/* progresso no cabeçalho: "Etapa 01 de 05" e uma barra fina */
+.pj-progresso {
+  display: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  font-size: var(--text-label);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
   color: var(--color-mist);
 }
+.pj-progresso__atual { font-weight: var(--weight-semibold); color: var(--color-forest); font-variant-numeric: tabular-nums; }
+.pj-progresso__barra {
+  position: relative;
+  width: 18rem;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(46, 50, 36, 0.12);
+  overflow: hidden;
+}
+.pj-progresso__barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-mid);
+  transform-origin: left;
+  transform: scaleX(var(--trilha, 0));
+}
 
-.proj-aside-card__val {
-  font-size: 1.5rem;
+/* fila de cartões, cada um com o seu ponto e o trecho de linha até o próximo */
+.pj-fila {
+  list-style: none;
+  margin: 0;
+  padding: var(--marca) max(var(--container-pad), (100vw - var(--container-max)) / 2 + var(--container-pad)) 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr));
+  gap: var(--space-lg) var(--space-md);
+}
+.pj-cartao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  box-shadow: inset 0 0 0 1px rgba(46, 50, 36, 0.08); /* refino 14/12: só o filete, sem sombra */
   color: var(--color-deep);
-  font-weight: var(--weight-medium);
+  transition: background 1s var(--ease-saida), color 1s var(--ease-saida), box-shadow 1s var(--ease-saida), transform 1s var(--ease-saida);
 }
-
-/* Seção de outros projetos */
-.proj-related {
-  background: var(--color-stone);
-  padding: var(--space-5xl) 0;
+.pj-cartao { isolation: isolate; }
+/* vidro do cartão ativo: a mesma receita do vidro escuro da nav (Css/style.css,
+   .navbar::before). Mora numa camada própria que só muda de opacidade, porque o
+   backdrop-filter não faz transição (João, 14/12: "um vidro igual na nav") */
+.pj-cartao::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.06) 100%),
+    linear-gradient(180deg, rgba(22, 28, 19, 0.5) 0%, rgba(22, 28, 19, 0.38) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(28px) saturate(170%) brightness(0.62);
+  backdrop-filter: blur(28px) saturate(170%) brightness(0.62);
+  transition: opacity 1s var(--ease-saida);
 }
-
-.proj-related__title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3vw, 3rem);
+.pj-cartao__marca { /* ponto + linha, acima do cartão */
+  position: absolute;
+  left: 0;
+  top: calc(var(--marca) * -1);
+  width: calc(100% + var(--space-md));
+  height: 1.2rem;
+  pointer-events: none;
+}
+.pj-cartao__marca::before {
+  content: "";
+  position: absolute;
+  left: 0.6rem;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, var(--color-mid) 50%, rgba(46, 50, 36, 0.12) 50%) right / 200% 100% no-repeat;
+  transition: background-position 1s var(--ease-saida);
+}
+.pj-cartao__marca::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--color-mid);
+  box-shadow: 0 0 0 0 rgba(93, 102, 64, 0);
+  transition: background 0.8s var(--ease-saida), box-shadow 0.8s var(--ease-saida);
+}
+.pj-cartao--fim .pj-cartao__marca::before { display: none; }
+.pj-cartao__etapa {
+  font-size: var(--text-label);
   font-weight: var(--weight-semibold);
-  color: var(--color-forest);
-  letter-spacing: var(--tracking-snug);
-  margin-bottom: var(--space-2xl);
+  letter-spacing: var(--tracking-overline);
+  text-transform: uppercase;
+  color: var(--color-primary);
+  transition: color 0.6s var(--ease-saida);
+}
+.pj-cartao__texto {
+  font-family: var(--font-display);
+  font-size: var(--text-h4);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-ui);
+  text-wrap: balance;
+}
+
+/* último cartão: a foto do projeto com o convite */
+.pj-cartao--fim {
+  overflow: visible;
+  justify-content: flex-end;
+  color: var(--color-white);
+  background: var(--color-forest);
+  box-shadow: 0 16px 40px rgba(30, 37, 24, 0.2);
+}
+.pj-cartao__foto,
+.pj-cartao__veu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+}
+.pj-cartao__foto { object-fit: cover; }
+.pj-cartao__veu { background: linear-gradient(0deg, rgba(16, 20, 12, 0.86) 0%, rgba(16, 20, 12, 0.55) 55%, rgba(16, 20, 12, 0.3) 100%); }
+.pj-cartao__fim { position: relative; display: flex; flex-direction: column; gap: var(--space-md); align-items: flex-start; }
+.pj-cartao--fim .pj-cartao__texto { font-size: var(--text-h4); }
+.pj-cartao__apoio { font-size: var(--text-sm); line-height: var(--leading-body); color: rgba(255, 255, 255, 0.78); }
+
+/* computador: a seção fica presa e a fila anda na horizontal */
+@media (min-width: 1024px) {
+  /* o palco tem a altura do conteúdo (medida pelo JS em --palco-h) e fica preso no
+     meio da tela; a seção acaba junto com ele, sem sobrar meia tela vazia antes de
+     "Outros projetos" (João, 14/12: "esse espaçamento entre seções está certo?") */
+  .pj-trilha-on .pj-trilha { height: calc(var(--palco-h, 100svh) + var(--etapas) * var(--passo)); }
+  .pj-trilha-on .pj-trilha__palco {
+    position: sticky;
+    top: max(8rem, (100svh - var(--palco-h, 100svh)) / 2); /* 8rem: o menu */
+    padding: var(--space-xl) 0;
+  }
+  .pj-trilha-on .pj-progresso { display: flex; }
+  .pj-trilha-on .pj-fila {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-md);
+    padding-top: calc(var(--marca) + 0.8rem); /* espaço pro cartão ativo subir */
+    transform: translate3d(calc(var(--trilha, 0) * var(--desloc, 0px) * -1), 0, 0);
+    will-change: transform;
+  }
+  .pj-trilha-on .pj-cartao { flex: 0 0 clamp(32rem, 28vw, 40rem); padding: var(--space-xl) var(--space-xl) var(--space-2xl); gap: var(--space-md); }
+  /* refino 14/12 ("mais profissional e clean"): o convite final fica do mesmo tamanho
+     dos outros (sem o parágrafo de apoio) e todos os cartões terminam juntos */
+  .pj-trilha-on .pj-cartao--fim { padding-bottom: var(--space-xl); }
+  .pj-trilha-on .pj-cartao--fim .pj-cartao__apoio { display: none; }
+  .pj-trilha-on .pj-cartao--fim .pj-cartao__texto { font-size: var(--text-h3); }
+  /* no computador o texto da etapa sobe um papel (H3 fino): o cartão fica cheio, sem sobra */
+  .pj-trilha-on .pj-cartao__texto { font-size: var(--text-h3); font-weight: var(--weight-light); line-height: var(--leading-display); letter-spacing: var(--tracking-tight); }
+  .pj-trilha-on .pj-cartao__marca::before { background-position: right; }
+  .pj-trilha-on .pj-cartao__marca::after { background: var(--color-stone); box-shadow: inset 0 0 0 2px rgba(46, 50, 36, 0.22); }
+  .pj-trilha-on .pj-cartao.is-feito .pj-cartao__marca::before { background-position: left; }
+  .pj-trilha-on .pj-cartao.is-feito .pj-cartao__marca::after { background: var(--color-mid); box-shadow: none; }
+  .pj-trilha-on .pj-cartao.is-ativa .pj-cartao__marca::after { background: var(--color-mid); box-shadow: 0 0 0 6px rgba(93, 102, 64, 0.18); }
+  .pj-trilha-on .pj-cartao.is-ativa:not(.pj-cartao--fim) {
+    color: var(--color-white);
+    background: transparent;
+    box-shadow: 0 16px 36px rgba(30, 37, 24, 0.16);
+    transform: translateY(-0.6rem);
+  }
+  .pj-trilha-on .pj-cartao.is-ativa .pj-cartao__etapa { color: rgba(255, 255, 255, 0.72); }
+  .pj-trilha-on .pj-cartao.is-ativa:not(.pj-cartao--fim)::after { opacity: 1; }
+  /* luz verde por trás do vidro: é ela que o desfoque borra (sem isso o vidro sobre o
+     fundo claro fica cinza chapado) */
+  .pj-trilha-on .pj-cartao::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background:
+      radial-gradient(60% 70% at 18% 20%, rgba(150, 168, 96, 0.95) 0%, rgba(150, 168, 96, 0) 70%),
+      radial-gradient(70% 80% at 85% 90%, rgba(46, 70, 34, 0.95) 0%, rgba(46, 70, 34, 0) 70%),
+      linear-gradient(150deg, #7C8856 0%, #4E5A36 100%);
+    transition: opacity 1s var(--ease-saida);
+  }
+  .pj-trilha-on .pj-cartao.is-ativa:not(.pj-cartao--fim)::before { opacity: 1; }
+  /* curvas de nível um pouco mais presentes na faixa dos cartões: o vidro tem o que borrar */
+  .pj-trilha-on .pj-trilha__palco::before {
+    opacity: 0.16;
+    -webkit-mask-image: radial-gradient(90% 60% at 50% 62%, #000 0%, transparent 80%);
+    mask-image: radial-gradient(90% 60% at 50% 62%, #000 0%, transparent 80%);
+  }
+  .pj-trilha-on .pj-cartao--fim.is-ativa { transform: translateY(-0.6rem); }
+  /* a marca desce o mesmo tanto que o cartão sobe: a linha não quebra */
+  .pj-trilha-on .pj-cartao__marca { transition: transform 1s var(--ease-saida); }
+  .pj-trilha-on .pj-cartao.is-ativa .pj-cartao__marca { transform: translateY(0.6rem); }
+}
+
+/* tablet e celular: lista vertical, a marca vai pra esquerda */
+@media (max-width: 1023px) {
+  .pj-fila {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+    padding-top: 0;
+    padding-left: calc(max(var(--container-pad), (100vw - var(--container-max)) / 2 + var(--container-pad)) + var(--marca));
+  }
+  .pj-cartao { padding: var(--space-lg); }
+  .pj-cartao__marca { left: calc(var(--marca) * -1); top: var(--space-lg); width: 1.2rem; height: calc(100% + var(--space-sm)); }
+  .pj-cartao__marca::before { left: 50%; right: auto; top: 0.6rem; bottom: 0; width: 2px; height: auto; margin: 0 0 0 -1px; background: var(--color-mid); }
+  .pj-cartao--fim { min-height: 28rem; }
+}
+@media (max-width: 767px) {
+  .pj-projeto, .pj-trilha__palco { padding: var(--space-3xl) 0; }
+  /* celular: três colunas não cabem; a mesma faixa empilha os itens */
+  .pj-ficha { flex-direction: column; }
+  .pj-ficha__item + .pj-ficha__item { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+  .pj-foto { height: auto; min-height: 0; aspect-ratio: 4 / 5; }
 }

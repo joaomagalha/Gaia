@@ -21,11 +21,13 @@
   <link rel="stylesheet" href="../../Css/icones.css?v=4">
   <link rel="preload" href="../../Fontes/montserrat-var-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="../../Fontes/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../../Css/fonts.css?v=2"><link rel="stylesheet" href="../../Css/variables.css?v=20261211a">
-  <link rel="stylesheet" href="../../Css/style.css?v=20261211j"><link rel="stylesheet" href="../../Css/responsivo.css">
-  <link rel="stylesheet" href="../../Css/rodape-caixa.css?v=13">
+  <link rel="stylesheet" href="../../Css/style.css?v=20261214a"><link rel="stylesheet" href="../../Css/responsivo.css?v=20261214a">
+  <link rel="stylesheet" href="../../Css/rodape-caixa.css?v=16">
   <link rel="stylesheet" href="../../Css/botoes.css?v=3">
   <style>.proj-cta{display:flex;width:100%;justify-content:space-between;margin-top:2rem}</style>
-  <link rel="stylesheet" href="../projeto.css?v=20261211b">
+  <link rel="stylesheet" href="../../Css/revelar.css?v=2">
+  <link rel="stylesheet" href="../../Css/casos.css?v=20261211a">
+  <link rel="stylesheet" href="../projeto.css?v=20261214t">
   <link rel="icon" href="../../Imagens/Logo/favicon.png" type="image/png">
 
   <!-- Microsoft Clarity (09/09/2026): gravação de sessão e mapa de calor, pra
@@ -59,59 +61,199 @@
     </nav><div class="mobile-menu__footer"><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20%28projeto%20Declara%C3%A7%C3%A3o%20de%20Limpeza%29%20e%20quero%20falar%20com%20um%20especialista." class="mobile-menu__cta botao botao--claro" target="_blank" rel="noopener noreferrer"><span>Falar no WhatsApp</span><span class="botao__icone" aria-hidden="true"><i class="fa-brands fa-whatsapp"></i></span></a></div></div>
   <div class="overlay" id="overlay" aria-hidden="true"></div>
   <main>
-    <div class="proj-hero">
-      <img class="proj-hero__img" src="../../Imagens/Imagens Fornecidas/Declaração de Limpeza de Pastagens.JPG" alt="Declaração de Limpeza de Pastagens">
-      <div class="proj-hero__overlay"></div>
-      <div class="container proj-hero__content">
-        <a href="/#projetos" class="proj-hero__back"><i class="fa-solid fa-arrow-left"></i> Todos os projetos</a>
-        <span class="proj-card__badge"><i class="fa-solid fa-file-lines"></i>Regularização</span>
-        <h1 class="proj-hero__title">Declaração de Limpeza de Pastagens</h1>
-        <p class="proj-hero__loc"><i class="fa-solid fa-location-dot"></i> Mato Grosso</p>
+    <!-- HERO DO PROJETO: a mesma da home, de Serviços e de Projetos (14/12/2026) -->
+    <section class="hero hero--projeto" aria-label="Declaração de Limpeza de Pastagens">
+      <div class="hero__bg">
+        <img class="hero__video" src="../../Imagens/Projetos/declaracao-limpeza-pastagens-2560.webp" srcset="../../Imagens/Projetos/declaracao-limpeza-pastagens-1280.webp 1280w, ../../Imagens/Projetos/declaracao-limpeza-pastagens-2560.webp 2560w" sizes="100vw" width="2560" height="1920" fetchpriority="high" decoding="async" alt="" aria-hidden="true">
+        <div class="hero__overlay" aria-hidden="true"></div>
       </div>
-    </div>
-    <section class="proj-content"><div class="container proj-content__grid">
-      <div class="proj-content__main" data-aos="fade-right">
-        <h2>Sobre o Projeto</h2>
-        <p>A Gaia Soluções Ambientais elaborou a Declaração de Limpeza de Pastagens para produtor rural em Mato Grosso, viabilizando a manutenção e renovação de pastagens degradadas dentro dos limites legais estabelecidos pela legislação ambiental estadual e pelo Código Florestal.</p>
-        <p>O documento garante ao produtor a regularidade para realizar operações de roçagem mecânica e controle de vegetação invasora em áreas de pastagem previamente consolidadas, sem necessidade de nova autorização de supressão vegetal.</p>
-        <h2>Etapas Executadas</h2>
-        <ul class="proj-content__list">
-          <li><i class="fa-solid fa-circle-check"></i> Análise da situação das pastagens e do histórico de uso</li>
-          <li><i class="fa-solid fa-circle-check"></i> Verificação do enquadramento legal para dispensa de autorização</li>
-          <li><i class="fa-solid fa-circle-check"></i> Delimitação das áreas objeto da declaração</li>
-          <li><i class="fa-solid fa-circle-check"></i> Elaboração da Declaração e memorial técnico</li>
-          <li><i class="fa-solid fa-circle-check"></i> Protocolo junto ao órgão ambiental competente</li>
-        </ul>
+
+      <div class="hero__content container">
+        <h1 class="hero__title">Declaração de Limpeza de <span class="hero__accent">Pastagens</span></h1>
+        <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20%28projeto%20Declara%C3%A7%C3%A3o%20de%20Limpeza%29%20e%20quero%20falar%20com%20um%20especialista."
+          class="hero__link botao botao--claro" target="_blank" rel="noopener noreferrer">
+          <span class="hero__link-text">Fale com a Gaia</span>
+          <span class="hero__link-icon botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
       </div>
-      <aside class="proj-content__aside" data-aos="fade-left" data-aos-delay="100">
-        <div class="proj-aside-card">
-          <h3>Detalhes do Projeto</h3>
-          <ul class="proj-aside-card__list">
-            <li><span class="proj-aside-card__label">Categoria</span><span class="proj-aside-card__val">Regularização</span></li>
-            <li><span class="proj-aside-card__label">Localização</span><span class="proj-aside-card__val">Mato Grosso, Brasil</span></li>
-            <li><span class="proj-aside-card__label">Serviço</span><span class="proj-aside-card__val">Declaração de Limpeza de Pastagens</span></li>
-          </ul>
-          <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vi%20o%20projeto%20de%20Declara%C3%A7%C3%A3o%20de%20Limpeza%20e%20gostaria%20de%20um%20or%C3%A7amento." class="botao botao--escuro proj-cta" target="_blank" rel="noopener noreferrer"><span>Quero um projeto similar</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+
+      <div class="hero__footer container">
+        <p class="hero__footer-local"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Mato Grosso, Brasil</p>
+        <a href="/projetos/" class="hero__footer-sign hero__voltar"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Todos os projetos</a>
+      </div>
+    </section>
+    <!-- MIOLO DO PROJETO v3 (14/12/2026): duas seções. Estilos em projetos/projeto.css, movimento em Js/projeto.js -->
+
+    <!-- 1. o projeto: foto com a ficha ao lado do texto que acende -->
+    <section class="pj-projeto" aria-labelledby="pj-sobre-titulo">
+      <div class="container pj-projeto__grade">
+        <div class="pj-foto">
+          <img class="pj-foto__img" src="../../Imagens/Projetos/declaracao-limpeza-pastagens-2560.webp" srcset="../../Imagens/Projetos/declaracao-limpeza-pastagens-1280.webp 1280w, ../../Imagens/Projetos/declaracao-limpeza-pastagens-2560.webp 2560w" sizes="(min-width: 1024px) 50vw, 100vw" width="2560" height="1920" alt="Vista aérea da pastagem com a estrada de terra" loading="lazy" decoding="async">
+          <div class="pj-foto__veu" aria-hidden="true"></div>
+          <dl class="pj-ficha">
+            <div class="pj-ficha__item"><dt class="pj-ficha__rotulo">Localização</dt><dd class="pj-ficha__valor">Mato Grosso, Brasil</dd></div>
+            <div class="pj-ficha__item"><dt class="pj-ficha__rotulo">Serviço</dt><dd class="pj-ficha__valor">Declaração de Limpeza de Pastagens</dd></div>
+          </dl>
         </div>
-      </aside>
-    </div></section>
-    <section class="proj-related"><div class="container">
-      <h2 class="proj-related__title" data-aos="fade-up">Outros Projetos</h2>
-      <div class="projetos__grid" data-aos="fade-up" data-aos-delay="80">
-        <a href="../reflorestamento-eucalipto/" class="proj-card"><img class="proj-card__img" src="../../Imagens/Imagens Fornecidas/Levantamento Circunstaciado - Reflorestamento de Eucalipto.jpg" alt="" loading="lazy"><div class="proj-card__overlay"></div><span class="proj-card__arrow"><i class="fa-solid fa-arrow-up-right"></i></span><div class="proj-card__body"><span class="proj-card__badge"><i class="fa-solid fa-seedling"></i>Reflorestamento</span><h3 class="proj-card__name">Reflorestamento de Eucalipto</h3><span class="proj-card__loc"><i class="fa-solid fa-location-dot"></i>Mato Grosso</span></div></a>
-        <a href="../laudo-hidrografia/" class="proj-card"><img class="proj-card__img" src="../../Imagens/Imagens Fornecidas/Laudo de hidrografias.JPG" alt="" loading="lazy"><div class="proj-card__overlay"></div><span class="proj-card__arrow"><i class="fa-solid fa-arrow-up-right"></i></span><div class="proj-card__body"><span class="proj-card__badge"><i class="fa-solid fa-water"></i>Hidrografia</span><h3 class="proj-card__name">Laudo de Hidrografia</h3><span class="proj-card__loc"><i class="fa-solid fa-location-dot"></i>Mato Grosso</span></div></a>
-        <a href="../autorizacao-corte-arvores/" class="proj-card"><img class="proj-card__img" src="../../Imagens/Imagens Fornecidas/Autorização de Corte de Árvores Isoladas.JPG" alt="" loading="lazy"><div class="proj-card__overlay"></div><span class="proj-card__arrow"><i class="fa-solid fa-arrow-up-right"></i></span><div class="proj-card__body"><span class="proj-card__badge"><i class="fa-solid fa-tree"></i>Regularização</span><h3 class="proj-card__name">Autorização de Corte de Árvores</h3><span class="proj-card__loc"><i class="fa-solid fa-location-dot"></i>Mato Grosso</span></div></a>
+        <div class="pj-texto" data-revelar>
+          <p class="overline">Regularização</p>
+          <h2 class="pj-titulo" id="pj-sobre-titulo" data-revelar-titulo>Sobre o projeto</h2>
+          <p class="pj-ler">A Gaia Soluções Ambientais elaborou a Declaração de Limpeza de Pastagens para produtor rural em Mato Grosso, viabilizando a manutenção e renovação de pastagens degradadas dentro dos limites legais estabelecidos pela legislação ambiental estadual e pelo Código Florestal.</p>
+          <p class="pj-apoio" data-revelar-suave>O documento garante ao produtor a regularidade para realizar operações de roçagem mecânica e controle de vegetação invasora em áreas de pastagem previamente consolidadas, sem necessidade de nova autorização de supressão vegetal.</p>
+        </div>
       </div>
-      <div style="text-align:center;margin-top:var(--space-2xl)"><a href="/projetos/" class="projetos__btn botao botao--escuro"><span>Ver todos os projetos</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a></div>
-    </div></section>
+    </section>
+
+    <!-- 2. etapas: a seção fica presa e as etapas passam na horizontal -->
+    <section class="pj-trilha" aria-labelledby="pj-etapas-titulo">
+      <div class="pj-trilha__palco">
+        <div class="container pj-trilha__topo" data-revelar>
+          <div>
+            <p class="overline">Passo a passo</p>
+            <h2 class="pj-titulo" id="pj-etapas-titulo" data-revelar-titulo>Etapas executadas</h2>
+          </div>
+          <p class="pj-progresso" aria-hidden="true"><span>Etapa <span class="pj-progresso__atual">01</span> de 05</span><span class="pj-progresso__barra"></span></p>
+        </div>
+        <ol class="pj-fila">
+        <li class="pj-cartao"><span class="pj-cartao__marca" aria-hidden="true"></span><span class="pj-cartao__etapa">Etapa 01</span><span class="pj-cartao__texto">Análise da situação das pastagens e do histórico de uso</span></li>
+        <li class="pj-cartao"><span class="pj-cartao__marca" aria-hidden="true"></span><span class="pj-cartao__etapa">Etapa 02</span><span class="pj-cartao__texto">Verificação do enquadramento legal para dispensa de autorização</span></li>
+        <li class="pj-cartao"><span class="pj-cartao__marca" aria-hidden="true"></span><span class="pj-cartao__etapa">Etapa 03</span><span class="pj-cartao__texto">Delimitação das áreas objeto da declaração</span></li>
+        <li class="pj-cartao"><span class="pj-cartao__marca" aria-hidden="true"></span><span class="pj-cartao__etapa">Etapa 04</span><span class="pj-cartao__texto">Elaboração da Declaração e memorial técnico</span></li>
+        <li class="pj-cartao"><span class="pj-cartao__marca" aria-hidden="true"></span><span class="pj-cartao__etapa">Etapa 05</span><span class="pj-cartao__texto">Protocolo junto ao órgão ambiental competente</span></li>
+        <li class="pj-cartao pj-cartao--fim">
+          <span class="pj-cartao__marca" aria-hidden="true"></span>
+          <img class="pj-cartao__foto" src="../../Imagens/Projetos/declaracao-limpeza-pastagens-1280.webp" alt="" width="1280" height="720" loading="lazy" decoding="async">
+          <span class="pj-cartao__veu" aria-hidden="true"></span>
+          <div class="pj-cartao__fim">
+            <span class="pj-cartao__texto">Quer um projeto assim na sua propriedade?</span>
+            <p class="pj-cartao__apoio">Conte o que você precisa e a Gaia responde pelo WhatsApp.</p>
+            <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vi%20o%20projeto%20de%20Declara%C3%A7%C3%A3o%20de%20Limpeza%20e%20gostaria%20de%20um%20or%C3%A7amento." class="botao botao--claro" target="_blank" rel="noopener noreferrer"><span>Quero um projeto similar</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+          </div>
+        </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. outros projetos: os painéis da home -->
+    <section class="casos pj-outros" aria-labelledby="pj-outros-titulo">
+      <div class="container">
+        <div class="casos__cabeca" data-revelar>
+          <div class="casos__intro">
+            <p class="overline">Projetos realizados</p>
+            <h2 class="casos__titulo" id="pj-outros-titulo" data-revelar-titulo>Outros projetos</h2>
+          </div>
+          <a class="botao botao--escuro" href="/projetos/" data-revelar-suave><span>Ver todos os projetos</span><span class="botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>
+        </div>
+        <div class="casos__grade" data-revelar>
+          <a class="casos__cartao is-ativo" data-revelar-item href="../reflorestamento-eucalipto/">
+            <span class="casos__foto"><img src="../../Imagens/Projetos/reflorestamento-eucalipto-1280.webp" alt="Vista aérea do reflorestamento de eucalipto" width="1280" height="720" loading="lazy" decoding="async"></span>
+            <span class="casos__texto">
+              <span class="casos__categoria">Reflorestamento</span>
+              <span class="casos__nome">Reflorestamento de Eucalipto</span>
+              <span class="casos__local">Mato Grosso</span>
+            </span>
+            <span class="casos__seta" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+          <a class="casos__cartao" data-revelar-item href="../laudo-hidrografia/">
+            <span class="casos__foto"><img src="../../Imagens/Projetos/laudo-hidrografia-1280.webp" alt="Vista aérea da área do laudo de hidrografia, com cursos d'água" width="1280" height="960" loading="lazy" decoding="async"></span>
+            <span class="casos__texto">
+              <span class="casos__categoria">Hidrografia</span>
+              <span class="casos__nome">Laudo de Hidrografia</span>
+              <span class="casos__local">Mato Grosso</span>
+            </span>
+            <span class="casos__seta" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+          <a class="casos__cartao" data-revelar-item href="../autorizacao-corte-arvores/">
+            <span class="casos__foto"><img src="../../Imagens/Projetos/autorizacao-corte-arvores-1280.webp" alt="Vista aérea da mata com as árvores isoladas do pedido de corte" width="1280" height="960" loading="lazy" decoding="async"></span>
+            <span class="casos__texto">
+              <span class="casos__categoria">Regularização</span>
+              <span class="casos__nome">Autorização de Corte de Árvores</span>
+              <span class="casos__local">Mato Grosso</span>
+            </span>
+            <span class="casos__seta" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
   <div class="fechamento">
-    <div class="cta-final__media" aria-hidden="true"><img src="../../Imagens/Gemini/cta-fundo-1920.webp?v=1" srcset="../../Imagens/Gemini/cta-fundo-1920.webp?v=1 1920w, ../../Imagens/Gemini/cta-fundo-2560.webp?v=1 2560w" sizes="100vw" alt="" class="cta-final__img" loading="lazy" decoding="async"></div>
+    <div class="cta-final__media" aria-hidden="true">
+        <img src="../../Imagens/Gemini/cta-fundo-1920.webp?v=1" srcset="../../Imagens/Gemini/cta-fundo-1920.webp?v=1 1920w, ../../Imagens/Gemini/cta-fundo-2560.webp?v=1 2560w" sizes="100vw" alt="" class="cta-final__img" loading="lazy"
+          decoding="async" />
+      </div>
     <div class="cta-final__overlay" aria-hidden="true"></div>
-    <footer class="footer"><div class="footer__caixa"><div class="container footer__container"><div class="footer__brand"><img src="../../Imagens/Logo/logo-branca-240.webp" width="240" height="120" alt="Gaia" class="footer__logo"><p class="footer__brand-desc">Consultoria ambiental para quem produz de verdade.</p></div><nav class="footer__nav"><div class="footer__col"><h3 class="footer__col-title">Contato</h3><ul class="footer__links"><li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20%28projeto%20Declara%C3%A7%C3%A3o%20de%20Limpeza%29%20e%20quero%20falar%20com%20um%20especialista." class="footer__link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> (65) 99928-1805</a></li><li><a href="https://instagram.com/gaiasolucoesambientais" class="footer__link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i> @gaiasolucoesambientais</a></li><li><a href="mailto:consultoria@ambientalgaia.com" class="footer__link"><i class="fa-regular fa-envelope"></i> consultoria@ambientalgaia.com</a></li></ul></div></nav><div class="footer__social"><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20%28projeto%20Declara%C3%A7%C3%A3o%20de%20Limpeza%29%20e%20quero%20falar%20com%20um%20especialista." class="footer__social-link" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a><a href="https://instagram.com/gaiasolucoesambientais" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a><a href="https://facebook.com/gaiasolucoesambientais" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i></a><a href="mailto:consultoria@ambientalgaia.com" class="footer__social-link" aria-label="E-mail"><i class="fa-regular fa-envelope"></i></a></div></div><div class="footer__bottom"><div class="container footer__bottom-container"><p class="footer__copy">© 2026 Gaia Soluções Ambientais.</p><a href="#" class="footer__topo">Voltar ao topo <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a></div></div></div></footer>
+    <section class="cta-final" aria-label="Entre em contato">
+      <div class="container cta-final__content" data-aos="fade-up">
+        <p class="overline overline--light">Tem um projeto em mente?</p>
+        <h2 class="cta-final__title">Vamos trabalhar<br><span class="hero__accent">juntos.</span></h2>
+        <p class="cta-final__sub">Atendemos propriedades rurais e empresas em todo o Mato Grosso. A primeira conversa é gratuita.</p>
+        <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20solicitar%20um%20or%C3%A7amento." class="about__cta cta-final__cta botao botao--claro" target="_blank" rel="noopener noreferrer">
+          <span class="about__cta-texto">Solicitar orçamento gratuito</span>
+          <span class="about__cta-icone botao__icone" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+      </div>
+    </section>
+    <footer class="footer" id="contato"><div class="footer__caixa">
+    <div class="container footer__container">
+      <div class="footer__brand">
+        <img src="../../Imagens/Logo/logo-branca-240.webp" width="240" height="120" alt="Gaia Soluções Ambientais" class="footer__logo">
+        <p class="footer__brand-desc">Consultoria ambiental para quem produz de verdade.</p>
+      </div>
+      <nav class="footer__nav" aria-label="Links do rodapé">
+        <div class="footer__col">
+          <h3 class="footer__col-title">Serviços</h3>
+          <ul class="footer__links">
+            <li><a href="../../servicos/#regularizar" class="footer__link">Cadastro Ambiental Rural</a></li>
+            <li><a href="../../servicos/#licenciar" class="footer__link">Licenciamento Ambiental</a></li>
+            <li><a href="../../servicos/#medir" class="footer__link">Laudos Técnicos</a></li>
+            <li><a href="../../servicos/#eucalipto" class="footer__link">Plantio de Eucalipto</a></li>
+            <li><a href="../../servicos/" class="footer__link footer__link--todos">Ver todos os serviços <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__col-title">Links</h3>
+          <ul class="footer__links">
+            <li><a href="/#sobre" class="footer__link">Sobre nós</a></li>
+            <li><a href="/projetos/" class="footer__link">Projetos</a></li>
+            <li><a href="#contato" class="footer__link">Contato</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h3 class="footer__col-title">Contato</h3>
+          <ul class="footer__links">
+            <li><a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20%28projeto%20Declara%C3%A7%C3%A3o%20de%20Limpeza%29%20e%20quero%20falar%20com%20um%20especialista." class="footer__link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i> (65) 99928-1805</a></li>
+            <li><a href="https://instagram.com/gaiasolucoesambientais" class="footer__link" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i> @gaiasolucoesambientais</a></li>
+            <li><a href="mailto:consultoria@ambientalgaia.com" class="footer__link"><i class="fa-regular fa-envelope"></i> consultoria@ambientalgaia.com</a></li>
+            <li><span class="footer__link"><i class="fa-regular fa-clock"></i> Seg a Sex, das 8h às 18h</span></li>
+          </ul>
+        </div>
+      </nav>
+    <div class="footer__social">
+          <a href="https://wa.me/5565999281805?text=Ol%C3%A1!%20Vim%20pelo%20site%20da%20Gaia%20%28projeto%20Declara%C3%A7%C3%A3o%20de%20Limpeza%29%20e%20quero%20falar%20com%20um%20especialista." class="footer__social-link" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp"></i></a>
+          <a href="https://instagram.com/gaiasolucoesambientais" class="footer__social-link" aria-label="Instagram" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://facebook.com/gaiasolucoesambientais" class="footer__social-link" aria-label="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-facebook"></i></a>
+          <a href="mailto:consultoria@ambientalgaia.com" class="footer__social-link" aria-label="E-mail"><i class="fa-regular fa-envelope"></i></a>
+        </div></div>
+    <div class="footer__bottom">
+      <div class="container footer__bottom-container">
+        <p class="footer__copy">© 2026 Gaia Soluções Ambientais. Todos os direitos reservados.</p><a class="footer__comp" href="https://www.instagram.com/comp__co/" target="_blank" rel="noopener noreferrer" aria-label="Site feito pela comp. (abre o Instagram)"><img src="../../Imagens/Logo/comp-logo-clara.webp" alt="comp." width="94" height="14" loading="lazy"></a><a href="#" class="footer__topo">Voltar ao topo <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+      </div>
+    </div>
+  </div></footer>
   </div>
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script><script src="../../Js/menu.js?v=2"></script>
   <script>if (window.AOS) AOS.init({duration:800,easing:'ease-out',once:true,offset:60}); else document.querySelectorAll('[data-aos]').forEach((e) => e.removeAttribute('data-aos'));const navbar=document.getElementById('navbar');window.addEventListener('scroll',()=>navbar.classList.toggle('scrolled',window.scrollY>80),{passive:true}); navbar.classList.toggle('scrolled', window.scrollY > 80);const di=document.querySelector('.navbar__item--dropdown'),db=document.querySelector('.navbar__link--dropdown');if(db){db.addEventListener('click',()=>{const o=di.classList.toggle('open');db.setAttribute('aria-expanded',String(o));});document.addEventListener('click',e=>{if(!di.contains(e.target)){di.classList.remove('open');db.setAttribute('aria-expanded','false');}});}</script>
-<script>var back=function(e){if(history.length>1){e.preventDefault();history.back();}};[".proj-hero__back","#btnBack"].forEach(function(s){var el=document.querySelector(s);if(el)el.addEventListener("click",back);});</script>
+<script>var back=function(e){if(history.length>1){e.preventDefault();history.back();}};[".hero__voltar","#btnBack"].forEach(function(s){var el=document.querySelector(s);if(el)el.addEventListener("click",back);});</script>
+  <script>
+    // hero presa no topo: escurece e a foto cresce de leve enquanto é coberta (igual a Projetos e Serviços)
+    (function () {
+      var hero = document.querySelector('.hero'); if (!hero) return; var ag = false;
+      function cobre() { ag = false; var t = Math.min(Math.max(window.scrollY / hero.offsetHeight, 0), 1); hero.style.setProperty('--hero-cover', (t * t * (3 - 2 * t)).toFixed(3)); }
+      window.addEventListener('scroll', function () { if (!ag) { ag = true; requestAnimationFrame(cobre); } }, { passive: true }); cobre();
+    })();
+  </script>
+  <script src="../../Js/casos.js?v=1" defer></script>
+  <script src="../../Js/revelar.js?v=2" defer></script>
+  <script src="../../Js/projeto.js?v=7" defer></script>
   <script src="../../Js/nav-pilula.js?v=12"></script>
 </body></html>

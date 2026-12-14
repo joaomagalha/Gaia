@@ -5,6 +5,10 @@
   .hero__footer-sign {
     display: none;
   }
+  /* na página de projeto a assinatura é o link de volta: fica no celular (14/12/2026) */
+  .hero__footer-sign.hero__voltar {
+    display: inline-flex;
+  }
 
 
 

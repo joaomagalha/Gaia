@@ -365,3 +365,17 @@
 .footer__caixa .footer__bottom {
   border-top-color: rgba(255, 255, 255, 0.16);
 }
+
+/* Crédito da comp. (12/12/2026, João: "igual nos outros sites"): a logo
+   clara da Comp. Ordem (João, 14/12/2026): copyright, logo da comp. no meio,
+   "Voltar ao topo" na ponta direita. */
+.footer__comp {
+  display: inline-flex;
+  border-radius: var(--radius-sm, 4px);
+  opacity: 0.75;
+  transition: opacity var(--transition-fast), translate var(--transition-fast);
+}
+.footer__comp img { display: block; height: 1.4rem; width: auto; }
+.footer__comp:hover { opacity: 1; translate: 0 -1px; }
+.footer__comp:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .footer__comp { transition: none; } }
