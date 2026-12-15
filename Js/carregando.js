@@ -19,7 +19,7 @@
   const cheio = tela.querySelector('.carregando__cheio');
   const mapa = document.querySelector('.servicos__mapa');
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TETO = 7000;
+  const TETO = 4000; // era 7 s; João achou longo (15/12). Depois disso o poster da maquete cobre
   const ARQUIVOS = 12; // os mesmos que o preBaixar() do Js/servicos-3d.js busca
   // onde as letras ficam dentro de Imagens/Logo/logo-branca-240.webp (medido: x 37–201, y 19–104)
   const CAIXA = { x: 37 / 240, y: 19 / 120, w: 164 / 240 };
@@ -31,14 +31,20 @@
 
   // ---------- a logo terminou de se formar ----------
   const marcarFormada = () => { formada = true; };
-  if (cheio) cheio.addEventListener('animationend', marcarFormada, { once: true }); // a varredura de luz acabou
-  setTimeout(marcarFormada, 2500); // se a animação não rodar (aba em segundo plano)
+  // No celular lento o JS (defer) só roda depois do HTML inteiro, e a varredura
+  // (CSS, começa no 1º paint) muitas vezes já acabou: aí não espera de novo.
+  const anims = cheio && cheio.getAnimations ? cheio.getAnimations() : [];
+  if (anims.length && anims.every((x) => x.playState === 'finished')) marcarFormada();
+  else if (cheio) cheio.addEventListener('animationend', marcarFormada, { once: true }); // a varredura de luz acabou
+  setTimeout(marcarFormada, 1600); // se a animação não rodar (aba em segundo plano)
 
   // ---------- marcos ----------
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontes = 1; });
   const fotoHero = document.querySelector('.hero__video');
-  if (!fotoHero || fotoHero.complete) hero = 1;
-  else ['load', 'error'].forEach((e) => fotoHero.addEventListener(e, () => { hero = 1; }, { once: true }));
+  // com a foto pronta, o véu do vidro clareia e ela aparece desfocada atrás da logo
+  const comFoto = () => { hero = 1; tela.classList.add('tem-foto'); };
+  if (!fotoHero || fotoHero.complete) comFoto();
+  else ['load', 'error'].forEach((e) => fotoHero.addEventListener(e, comFoto, { once: true }));
 
   const ehDaMaquete = (n) => n.includes('/Imagens/Maquete/') || n.includes('three@');
   const vistos = new Set();
@@ -72,7 +78,7 @@
     if (!forcar && performance.now() > TETO) forcar = true;
     const a = alvo();
     const teto = a >= 100 ? 100 : Math.min(99, a + 6);
-    mostrado += (Math.max(a, Math.min(teto, mostrado + 0.06)) - mostrado) * (forcar ? 0.08 : 0.1);
+    mostrado += (Math.max(a, Math.min(teto, mostrado + 0.06)) - mostrado) * (forcar ? 0.3 : 0.12);
     if (a >= 100 && mostrado > 99.6) mostrado = 100;
 
     tela.style.setProperty('--p', (mostrado / 100).toFixed(3));
@@ -111,8 +117,8 @@
       void logo.offsetWidth; // a transição parte do lugar atual
       logo.style.transform = `translate(${para.x - de.left}px, ${para.y - de.top}px) scale(${para.w / de.width})`;
       logo.addEventListener('transitionend', (e) => { if (e.target === logo) fim(); });
-      setTimeout(fim, 1100);
-    }, 300);
+      setTimeout(fim, 950);
+    }, 250);
   }
 
   requestAnimationFrame(quadro);

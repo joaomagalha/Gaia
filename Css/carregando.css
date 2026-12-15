@@ -6,6 +6,8 @@
    lugar da logo da navbar e o fundo se dissolve no hero.
    João: "logo da Gaia se formando, algo bem profissional"; depois "bem mais
    profissional, clean e bonito, refine mais" (sem texto, menor, mais calma).
+   15/12: "demorou muito" e "vidro fosco": formação em ~1,3 s, teto de 4 s
+   e fundo de vidro fosco sobre a foto do hero.
    O desenho é CSS puro: começa no 1º paint, sem esperar o JS.
    Só existe com JS: o <head> liga html.carregando-on.
    =================================================================== */
@@ -21,19 +23,29 @@ html.carregando-on .carregando {
   align-items: center;
   justify-content: center;
   gap: 2.4rem;
-  background-color: var(--color-deep);
   pointer-events: none;
-  transition: background-color 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
 }
 
-/* profundidade discreta: o centro um pouco mais claro que a borda */
-html.carregando-on .carregando::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(255, 255, 255, 0.045), transparent 70%);
-  transition: opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+/* o fundo próprio sai: quem cobre a página é o vidro (div.carregando vence o
+   fundo do estilo inline do <head>, que só segura até este CSS chegar) */
+html.carregando-on div.carregando { background-color: transparent; }
+
+/* vidro fosco do início ao fim (João, 15/12: "tem verde no começo, eu não
+   quero isso"; e "está meio travado"). O vidro é desenhado, não calculado:
+   ::after  · a foto do hero já borrada (120 px, embutida no estilo inline do
+              <head>): aparece no 1º paint, sem esperar a rede;
+   ::before · véu verde-escuro 0,55 + centro um pouco mais claro.
+   Sem backdrop-filter: borrar a tela inteira a cada quadro disputava o
+   processador com a montagem da maquete (a tela travava e demorava a sair).
+   Na saída as duas camadas somem juntas e o hero aparece nítido por baixo:
+   o vidro "desembaça". Só opacidade anima. */
+html.carregando-on div.carregando::before {
+  background-color: rgba(46, 50, 36, 0.55);
+  background-image: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(255, 255, 255, 0.05), transparent 70%);
+  transition: opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1);
 }
+html.carregando-on div.carregando::after { transition: opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1); }
+html.carregando-on div.carregando.is-saindo::after { opacity: 0; }
 
 .carregando__marca {
   position: relative;
@@ -56,12 +68,12 @@ html.carregando-on .carregando::before {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   animation:
-    carregando-tracar 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards,
-    carregando-sumir 0.5s ease 1.75s forwards;
+    carregando-tracar 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    carregando-sumir 0.4s ease 1.05s forwards;
 }
-.carregando__letra:nth-child(2) { animation-delay: 0.06s, 1.75s; }
-.carregando__letra:nth-child(3) { animation-delay: 0.12s, 1.75s; }
-.carregando__letra:nth-child(4) { animation-delay: 0.18s, 1.75s; }
+.carregando__letra:nth-child(2) { animation-delay: 0.04s, 1.05s; }
+.carregando__letra:nth-child(3) { animation-delay: 0.08s, 1.05s; }
+.carregando__letra:nth-child(4) { animation-delay: 0.12s, 1.05s; }
 
 @keyframes carregando-tracar { to { stroke-dashoffset: 0; } }
 @keyframes carregando-sumir { to { stroke-opacity: 0; } }
@@ -80,7 +92,7 @@ html.carregando-on .carregando::before {
   mask-position: 100% 0;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
-  animation: carregando-acender 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.35s forwards;
+  animation: carregando-acender 0.55s cubic-bezier(0.65, 0, 0.35, 1) 0.7s forwards;
 }
 
 @keyframes carregando-acender {
@@ -94,7 +106,7 @@ html.carregando-on .carregando::before {
   height: 1px;
   background: rgba(255, 255, 255, 0.15);
   overflow: hidden;
-  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.35s ease;
+  transition: transform 0.25s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.25s ease;
 }
 .carregando__barra::after {
   content: "";
@@ -105,13 +117,11 @@ html.carregando-on .carregando::before {
   transform-origin: 0 50%;
 }
 
-/* saída em 3 tempos (Js/carregando.js encadeia): a linha se recolhe, a logo
-   pousa na navbar e o fundo se dissolve começando um pouco depois. O seletor
-   leva html.carregando-on pra vencer o fundo do estilo inline do <head>. */
+/* saída (Js/carregando.js encadeia): a linha se recolhe, a logo pousa na
+   navbar e, junto, o vidro desembaça e revela o hero */
 .carregando.is-recolhendo .carregando__barra { transform: scaleX(0); opacity: 0; }
-.carregando.is-saindo .carregando__marca { transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1); }
-html.carregando-on .carregando.is-saindo { background-color: transparent; }
-html.carregando-on .carregando.is-saindo::before { opacity: 0; }
+.carregando.is-saindo .carregando__marca { transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1); }
+html.carregando-on div.carregando.is-saindo::before { opacity: 0; }
 
 /* a logo da navbar espera escondida até a da tela pousar no lugar dela.
    0.01 e não 0: com 0 o Chrome só conta a logo como pintada quando ela volta
@@ -129,7 +139,7 @@ html.carregando-on .carregando.is-fora { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .carregando__letra { animation: none; stroke: none; }
   .carregando__marca .carregando__cheio { animation: none; -webkit-mask-image: none; mask-image: none; }
-  html.carregando-on .carregando { transition: opacity 0.4s ease; }
-  html.carregando-on .carregando.is-saindo { opacity: 0; }
+  html.carregando-on div.carregando::before,
+  html.carregando-on div.carregando::after { transition: opacity 0.4s ease; }
   html.carregando-on:not(.carregando-pousou) .navbar__logo-img { opacity: 1; }
 }
