@@ -17,6 +17,7 @@
 
   const logo = tela.querySelector('.carregando__marca');
   const cheio = tela.querySelector('.carregando__cheio');
+  const barra = tela.querySelector('.carregando__barra') || tela; // a --p só na linha: não recalcula a tela inteira
   const mapa = document.querySelector('.servicos__mapa');
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const TETO = 4000; // era 7 s; João achou longo (15/12). Depois disso o poster da maquete cobre
@@ -41,8 +42,7 @@
   // ---------- marcos ----------
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontes = 1; });
   const fotoHero = document.querySelector('.hero__video');
-  // com a foto pronta, o véu do vidro clareia e ela aparece desfocada atrás da logo
-  const comFoto = () => { hero = 1; tela.classList.add('tem-foto'); };
+  const comFoto = () => { hero = 1; };
   if (!fotoHero || fotoHero.complete) comFoto();
   else ['load', 'error'].forEach((e) => fotoHero.addEventListener(e, comFoto, { once: true }));
 
@@ -81,7 +81,7 @@
     mostrado += (Math.max(a, Math.min(teto, mostrado + 0.06)) - mostrado) * (forcar ? 0.3 : 0.12);
     if (a >= 100 && mostrado > 99.6) mostrado = 100;
 
-    tela.style.setProperty('--p', (mostrado / 100).toFixed(3));
+    barra.style.setProperty('--p', (mostrado / 100).toFixed(3));
 
     if (mostrado >= 100 && formada && !saindo) sair();
     else if (!saindo) requestAnimationFrame(quadro);
@@ -100,7 +100,7 @@
     const fim = () => {
       if (acabou) return;
       acabou = true;
-      raiz.classList.add('carregando-pousou'); // a logo da navbar aparece no lugar da que pousou
+      raiz.classList.add('carregando-pousou'); // a logo da navbar aparece no lugar da que pousou; a rolagem destrava
       requestAnimationFrame(() => {
         tela.classList.add('is-fora');
         window.dispatchEvent(new Event('gaia:carregou'));
@@ -108,7 +108,7 @@
     };
     if (!voa) { tela.classList.add('is-saindo'); setTimeout(fim, 450); return; }
 
-    // 1) a linha se recolhe  2) a logo pousa na navbar (FLIP)  3) o fundo se dissolve
+    // 1) a linha se recolhe  2) já sobreposto, a logo pousa na navbar (FLIP) e o verde se dissolve
     tela.classList.add('is-recolhendo');
     setTimeout(() => {
       const de = logo.getBoundingClientRect();
@@ -117,8 +117,8 @@
       void logo.offsetWidth; // a transição parte do lugar atual
       logo.style.transform = `translate(${para.x - de.left}px, ${para.y - de.top}px) scale(${para.w / de.width})`;
       logo.addEventListener('transitionend', (e) => { if (e.target === logo) fim(); });
-      setTimeout(fim, 950);
-    }, 250);
+      setTimeout(fim, 1050);
+    }, 120);
   }
 
   requestAnimationFrame(quadro);

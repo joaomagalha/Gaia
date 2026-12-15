@@ -47,13 +47,27 @@
   <link rel="stylesheet" href="Css/botoes.css?v=3">
   <link rel="stylesheet" href="Css/movimento.css?v=3">
   <link rel="stylesheet" href="Css/revelar.css?v=4">
-  <link rel="stylesheet" href="Css/carregando.css?v=18">
+  <link rel="stylesheet" href="Css/carregando.css?v=19">
   <!-- Tela de carregamento (14/12/2026): só com JS e só abrindo do topo (link com âncora vai direto) -->
   <!-- O essencial da tela vai embutido: com o servidor lento, o .carregando chegou a ser
        desenhado sem o carregando.css (no fluxo, 1.500 px de altura) e empurrou o hero -->
-  <style>.carregando{display:none}html.carregando-on .carregando{display:flex;align-items:center;justify-content:center;position:fixed;inset:0;z-index:10000;background:var(--color-deep,#2E3224)}html.carregando-on .carregando::after{content:"";position:absolute;inset:0;z-index:-2;background:url(data:image/webp;base64,UklGRnYBAABXRUJQVlA4IGoBAABwCwCdASp4AEQAPp1CnEkwriKorZtJYhATiWcDsBwqasBF8rWfxS3rN8UhKsaUofn9XCXREvPwczoc6arVc6Fo9dSnuIZrZpBEb+kD7BrHct8ySPtEZ9aSiaDhlBgDkir1cuAAAP7eeMt0K7URndA/MLgTVD0Vh1yzB6i1Q5VRqlkg4DIG8oYHkf6h8y8OrcpcHBTtPtWyez7v3LSbn8wMgReXoehZcHkDmbD2Rzl3i50vaB5jlXDAnF1a3g+7bZyaFnVdNxAUEuouHwETE+g5zXtgNWsIiajAPCItH5izxnw7e5JF3DDoiP1GXvBuMVz2qZi1i7RVlZjmcizLEX6+R46er9Wnj8Sw09Y9D0D8xH1lYNkYhhfmLzIuJRAAAdXXMc/AtlZOPiiw/ZTIxY0QiKentV1TGhS4j2ebvT4Tlw7uoIzb6CfIENemwOIJbS72Mgze5LTCwsL82kSWPC6A1Ri9Qbqf+9wAAA==) center 65%/cover}html.carregando-on .carregando::before{content:"";position:absolute;inset:0;z-index:-1;background-color:rgba(46,50,36,.55)}.carregando__marca{position:relative;width:min(34vw,20rem)}@media(max-width:767px){.carregando__marca{width:46vw}}.carregando__marca svg{display:block;width:100%;height:auto}.carregando__cheio{position:absolute;inset:0;opacity:0}.carregando__letra{fill:none;stroke:rgba(255,255,255,.45);stroke-dasharray:1;stroke-dashoffset:1}</style>
-  <script>if (!location.hash) document.documentElement.classList.add('carregando-on');</script>
-  <script src="Js/carregando.js?v=9" defer></script>
+  <style>.carregando{display:none}html.carregando-on .carregando{display:flex;align-items:center;justify-content:center;position:fixed;inset:0;z-index:10000;background:var(--color-deep,#2E3224)}.carregando__marca{position:relative;width:min(34vw,20rem)}@media(max-width:767px){.carregando__marca{width:46vw}}.carregando__marca svg{display:block;width:100%;height:auto}.carregando__cheio{position:absolute;inset:0;opacity:0}.carregando__letra{fill:none;stroke:rgba(255,255,255,.45);stroke-dasharray:1;stroke-dashoffset:1}</style>
+  <script>if (!location.hash) {
+    const h = document.documentElement;
+    h.classList.add('carregando-on');
+    // sem rolar enquanto a tela de abertura está na frente (João, 15/12); destrava quando a logo pousa.
+    // overflow:hidden não: a barra de rolagem sumiria e o hero mudaria de largura (salto de layout)
+    const teclas = [' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
+    const travar = (e) => {
+      if (h.classList.contains('carregando-pousou')) return;
+      if (e.type === 'keydown' && !teclas.includes(e.key)) return;
+      e.preventDefault();
+    };
+    ['wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, travar, { passive: false }));
+    // arrastar a barra de rolagem do computador não passa pelos eventos acima
+    window.addEventListener('scroll', () => { if (!h.classList.contains('carregando-pousou') && window.scrollY) window.scrollTo(0, 0); });
+  }</script>
+  <script src="Js/carregando.js?v=10" defer></script>
 
   <link rel="icon" href="Imagens/Logo/favicon.png" type="image/png">
 
