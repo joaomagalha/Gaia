@@ -113,7 +113,9 @@
   if (window.scrollY > 0 || location.hash) vai();
   else {
     sinais.forEach((ev) => window.addEventListener(ev, vai, { once: true, passive: true }));
-    setTimeout(vai, 8000);
+    // sem o "8 s sem uso, monta assim mesmo" (15/12/2026): montar sem ninguém
+    // olhar travava o processador na medição do PageSpeed; a foto da maquete
+    // (.servicos__poster) já fica no lugar até a 1ª rolagem
   }
 
   async function montar(THREE, OrbitControls, RGBELoader, BGU, RoundedBoxGeometry) {

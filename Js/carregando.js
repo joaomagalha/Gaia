@@ -7,9 +7,8 @@
 // a porcentagem real (só na linha fina, sem número na tela), a espera pela maquete 3D e a saída, em que a logo encolhe
 // e pousa no lugar exato da logo da navbar enquanto o fundo abre o hero.
 //
-// Porcentagem real, por marcos: fontes 10 · foto do hero 15 · arquivos da
-// maquete 45 · maquete montada 30. Teto de 7 s: depois disso a tela sai e a
-// foto da maquete (.servicos__poster) cobre o que faltar.
+// Porcentagem real, por marcos: fontes 10 · foto do hero 15. Desde 15/12/2026
+// a tela não espera mais a maquete 3D (ver alvo()). Teto de 4 s.
 (function () {
   const raiz = document.documentElement;
   const tela = document.querySelector('.carregando');
@@ -18,14 +17,12 @@
   const logo = tela.querySelector('.carregando__marca');
   const cheio = tela.querySelector('.carregando__cheio');
   const barra = tela.querySelector('.carregando__barra') || tela; // a --p só na linha: não recalcula a tela inteira
-  const mapa = document.querySelector('.servicos__mapa');
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TETO = 4000; // era 7 s; João achou longo (15/12). Depois disso o poster da maquete cobre
-  const ARQUIVOS = 12; // os mesmos que o preBaixar() do Js/servicos-3d.js busca
+  const TETO = 4000; // teto de segurança: fontes ou foto do hero presas na rede
   // onde as letras ficam dentro de Imagens/Logo/logo-branca-240.webp (medido: x 37–201, y 19–104)
   const CAIXA = { x: 37 / 240, y: 19 / 120, w: 164 / 240 };
 
-  let fontes = 0, hero = 0, prontos = 0, montada = false, saindo = false, forcar = false;
+  let fontes = 0, hero = 0, saindo = false, forcar = false;
   let formada = reduzir, mostrado = 0;
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -46,35 +43,17 @@
   if (!fotoHero || fotoHero.complete) comFoto();
   else ['load', 'error'].forEach((e) => fotoHero.addEventListener(e, comFoto, { once: true }));
 
-  const ehDaMaquete = (n) => n.includes('/Imagens/Maquete/') || n.includes('three@');
-  const vistos = new Set();
-  if (window.PerformanceObserver) {
-    try {
-      new PerformanceObserver((l) => {
-        l.getEntries().forEach((e) => { if (ehDaMaquete(e.name)) vistos.add(e.name.split('?')[0]); });
-        prontos = Math.min(ARQUIVOS, vistos.size);
-      }).observe({ type: 'resource', buffered: true });
-    } catch (e) { /* sem contagem: o tempo e o marco final seguram */ }
-  }
-  const temMaquete = () => mapa && mapa.classList.contains('vai-3d');
-
-  // Pede a montagem logo depois do "load": a tela está na frente
-  const pedir = () => {
-    const f = () => window.dispatchEvent(new Event('gaia:montar-maquete'));
-    if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 600 }); else setTimeout(f, 100);
-  };
-  if (document.readyState === 'complete') pedir();
-  else window.addEventListener('load', pedir, { once: true });
-
+  // A tela não espera mais a maquete 3D (15/12/2026, PageSpeed 44 com 7,3 s
+  // de processador travado): montar o 3D com a página abrindo era o que o
+  // Google mais pesava. A maquete volta a montar no primeiro sinal de uso
+  // (Js/servicos-3d.js), e até lá a foto dela (.servicos__poster) segura o lugar.
   function alvo() {
     if (forcar) return 100;
-    if (!temMaquete()) return (fontes * 10 + hero * 15) / 25 * 100;
-    return fontes * 10 + hero * 15 + (prontos / ARQUIVOS) * 45 + (montada ? 30 : 0);
+    return (fontes * 10 + hero * 15) / 25 * 100;
   }
 
   // ---------- quadro ----------
   function quadro() {
-    if (mapa && mapa.classList.contains('tem-3d')) montada = true;
     if (!forcar && performance.now() > TETO) forcar = true;
     const a = alvo();
     const teto = a >= 100 ? 100 : Math.min(99, a + 6);
