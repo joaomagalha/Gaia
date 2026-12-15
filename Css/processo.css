@@ -792,11 +792,67 @@
   .metodo__inclina { width: 68%; margin-top: 18%; margin-left: -9%; }
   .metodo__estaca { height: 2.6rem; }
   .metodo__scanner { width: 6rem; }
-  .metodo__lista { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-md); }
-  .metodo__item { padding: var(--space-sm) 0 0; }
-  .metodo__item:not(.is-ativo) .metodo__desc { display: none; } /* empilhado: só a ativa abre */
   .metodo__etiqueta::before { width: 1.6rem; }
   .metodo__etiqueta-nome { display: none; }
+
+  /* 15/12/2026, João: "para trocar o svg precisamos descer e clicar no botão
+     embaixo, para depois subir e ver como ficou, isso não é intuitivo".
+     As etapas viram 3 abas logo embaixo do terreno (número + nome curto) e
+     só a descrição da ativa aparece, na largura toda: terreno, abas e texto
+     cabem numa tela. O li some (display: contents) e as peças caem na grade
+     do ol: barra na linha 1, número na 2, nome na 3, descrição na 4. */
+  .metodo__corpo { row-gap: var(--space-md); }
+  .metodo__palco { touch-action: pan-y; } /* arrastar pro lado troca a etapa (Js/processo.js) */
+
+  .metodo__lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto;
+    column-gap: var(--space-md);
+    row-gap: 0;
+  }
+  .metodo__item { display: contents; }
+  .metodo__item:nth-child(1) > * { grid-column: 1; }
+  .metodo__item:nth-child(2) > * { grid-column: 2; }
+  .metodo__item:nth-child(3) > * { grid-column: 3; }
+
+  .metodo__barra { position: relative; grid-row: 1; align-self: start; }
+  .metodo__num { grid-row: 2; margin: var(--space-sm) 0 0.2rem; }
+
+  /* a aba inteira (barra, número e nome) é o alvo do toque */
+  .metodo__item-titulo {
+    grid-row: 1 / 4;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 4.8rem;
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+  }
+  .metodo__resto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .metodo__item:has(.metodo__botao:focus-visible) { outline: none; }
+  .metodo__item-titulo:has(.metodo__botao:focus-visible) {
+    outline: 2px solid var(--color-mid);
+    outline-offset: 4px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* as 3 descrições na mesma célula: a linha guarda a altura da maior,
+     então a seção não muda de tamanho ao trocar de etapa */
+  .metodo__item > .metodo__desc {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    max-width: none;
+    margin-top: var(--space-sm);
+  }
+  .metodo__item:not(.is-ativo) .metodo__desc { visibility: hidden; }
 }
 
 .metodo__oculto {

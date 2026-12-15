@@ -62,6 +62,25 @@
     });
   });
 
+  // celular: arrastar o terreno pro lado troca a etapa, como um carrossel
+  // (15/12/2026; o palco tem touch-action: pan-y, então rolar pra cima segue normal)
+  let toque = null;
+  palco.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    toque = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  palco.addEventListener('touchend', (e) => {
+    if (!toque) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - toque.x;
+    const dy = t.clientY - toque.y;
+    toque = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    paraAutomatico();
+    const n = itens.length;
+    mostra(dx < 0 ? (atual % n) + 1 : ((atual - 2 + n) % n) + 1);
+  }, { passive: true });
+
   // fim da linha de progresso da etapa ativa: próxima etapa
   secao.addEventListener('animationend', (e) => {
     if (!automatico || e.animationName !== 'metodo-enche') return;
