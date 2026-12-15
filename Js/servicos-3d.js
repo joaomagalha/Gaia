@@ -1354,10 +1354,16 @@
     const FOLGA_X = celular ? 0.94 : 0.9; // um respiro dos lados pros nomes
     const FOLGA_BAIXO = celular ? 0.88 : 0.8;
     const PARTIDA = celular ? 0.7 : 1;
+    // Enquadra como a foto da maquete (.servicos__poster, object-fit: contain):
+    // janela mais larga que a foto não aproxima a câmera. Sem isso a foto
+    // aparecia menor e o 3D entrava maior por cima (15/12/2026, João: "a
+    // maquete começa pequena e ao scrollar dá um salto e aumenta").
+    const ASPECTO_FOTO = celular ? 487 / 643 : 1806 / 1575;
+    const aspectoUtil = () => Math.min(camera.aspect, ASPECTO_FOTO);
     function raioQueCabe(a, e, f, r) {
       r *= PARTIDA;
       camTeste.fov = camera.fov;
-      camTeste.aspect = camera.aspect;
+      camTeste.aspect = aspectoUtil();
       camTeste.updateProjectionMatrix();
       for (let i = 0; i < 24; i++) {
         camTeste.position.set(f.x + Math.cos(a) * Math.cos(e) * r, f.y + Math.sin(e) * r, f.z + Math.sin(a) * Math.cos(e) * r);
@@ -1377,7 +1383,7 @@
 
     function raioBase() {
       const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      return (18.4 * 0.9) / (tanV * Math.min(camera.aspect, 1.25));
+      return (18.4 * 0.9) / (tanV * Math.min(aspectoUtil(), 1.25));
     }
 
     const controles = new OrbitControls(camera, renderer.domElement);
