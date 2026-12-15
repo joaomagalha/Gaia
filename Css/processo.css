@@ -166,11 +166,14 @@
 .metodo__item.is-ativo .metodo__desc { color: var(--color-deep); opacity: 1; transform: none; }
 
 /* o texto da etapa ativa entra no mesmo tempo da lâmina dela */
-.metodo--trocou .metodo__item.is-ativo :is(.metodo__item-titulo, .metodo__desc) {
+.metodo--trocou .metodo__item.is-ativo :is(.metodo__item-titulo, .metodo__painel-titulo, .metodo__desc) {
   animation: metodo-texto 0.9s ease both;
 }
 
 .metodo--trocou .metodo__item.is-ativo .metodo__desc { animation-delay: 0.12s; }
+
+/* nome completo da etapa sobre a descrição: só o celular usa (bloco do 767px) */
+.metodo__painel-titulo { display: none; }
 
 @keyframes metodo-texto {
   from { opacity: 0.4; }
@@ -806,7 +809,7 @@
 
   .metodo__lista {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
     column-gap: var(--space-md);
     row-gap: 0;
   }
@@ -853,6 +856,32 @@
     margin-top: var(--space-sm);
   }
   .metodo__item:not(.is-ativo) .metodo__desc { visibility: hidden; }
+
+  /* 15/12/2026, João: "essa parte ainda não está tão bonita no mobile, refine".
+     Hierarquia: abas firmes (ativa forest, inativas cinza mist sem opacidade),
+     o painel ganha o nome completo da etapa (papel H4, o mesmo do computador)
+     e a descrição vira texto de apoio em mist, como no stepper do computador.
+     Título e descrição das 3 etapas ficam sobrepostos nas linhas 4 e 5: a
+     altura é a da maior, então a seção não pula ao trocar. */
+  .metodo__item-titulo { color: var(--color-mist); opacity: 1; font-weight: var(--weight-regular); }
+  .metodo__item.is-ativo .metodo__item-titulo { color: var(--color-forest); font-weight: var(--weight-medium); }
+  .metodo__item:not(.is-ativo) .metodo__num { color: var(--color-mist); }
+
+  .metodo__item > .metodo__painel-titulo {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 4;
+    margin-top: var(--space-md);
+    font-family: var(--font-display);
+    font-size: var(--text-h4);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-ui);
+    letter-spacing: var(--tracking-snug);
+    color: var(--color-forest);
+  }
+  .metodo__item:not(.is-ativo) .metodo__painel-titulo { visibility: hidden; }
+  .metodo__item > .metodo__desc { grid-row: 5; margin-top: var(--space-xs); }
+  .metodo__item.is-ativo .metodo__desc { color: var(--color-mist); }
 }
 
 .metodo__oculto {
