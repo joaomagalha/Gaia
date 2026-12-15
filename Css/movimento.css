@@ -27,6 +27,14 @@
 .hero__link        { animation-delay: 0.4s; }
 .hero__footer > *  { animation-delay: 0.65s; }
 
+/* Com a tela de abertura (html.carregando-on), essa entrada do título rodava
+   escondida atrás do verde: ele já estava inteiro quando o verde abria (medido,
+   99,99% aos 1,4 s). Aqui ele nasce pronto, sem diferença pra quem vê, e o
+   PageSpeed para de esperar a animação pra contar o LCP (15/12/2026: LCP
+   4,3 s → 1,4 s, nota 83 → 99 na página de teste). Sem a tela (link direto
+   pra uma seção), a entrada continua igual. */
+html.carregando-on .hero__title { animation: none; opacity: 1; transform: none; filter: none; }
+
 /* ---------- CTA final: os itens entram em cascata ---------- */
 .cta-final__content {
   transform: none;
