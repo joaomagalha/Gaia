@@ -1,0 +1,135 @@
+/* ===================================================================
+   Tela de carregamento · a logo se formando, refinada (14/12/2026)
+   Um fio fino desenha as letras da logo (vetorizada do PNG oficial), uma
+   varredura de luz acende o branco por cima, e uma linha finíssima embaixo
+   anda com o carregamento real. No fim a linha se recolhe, a logo pousa no
+   lugar da logo da navbar e o fundo se dissolve no hero.
+   João: "logo da Gaia se formando, algo bem profissional"; depois "bem mais
+   profissional, clean e bonito, refine mais" (sem texto, menor, mais calma).
+   O desenho é CSS puro: começa no 1º paint, sem esperar o JS.
+   Só existe com JS: o <head> liga html.carregando-on.
+   =================================================================== */
+
+.carregando { display: none; }
+
+html.carregando-on .carregando {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+  background-color: var(--color-deep);
+  pointer-events: none;
+  transition: background-color 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+
+/* profundidade discreta: o centro um pouco mais claro que a borda */
+html.carregando-on .carregando::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 48%, rgba(255, 255, 255, 0.045), transparent 70%);
+  transition: opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+
+.carregando__marca {
+  position: relative;
+  width: min(34vw, 20rem);
+  transform-origin: 0 0;
+}
+
+.carregando__marca svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* 1) o fio: desenha as 4 letras quase juntas, numa curva longa */
+.carregando__letra {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation:
+    carregando-tracar 1.4s cubic-bezier(0.65, 0, 0.35, 1) forwards,
+    carregando-sumir 0.5s ease 1.75s forwards;
+}
+.carregando__letra:nth-child(2) { animation-delay: 0.06s, 1.75s; }
+.carregando__letra:nth-child(3) { animation-delay: 0.12s, 1.75s; }
+.carregando__letra:nth-child(4) { animation-delay: 0.18s, 1.75s; }
+
+@keyframes carregando-tracar { to { stroke-dashoffset: 0; } }
+@keyframes carregando-sumir { to { stroke-opacity: 0; } }
+
+/* 2) a varredura de luz: o branco entra da esquerda pra direita */
+.carregando__marca .carregando__cheio { /* vence o opacity:0 do estilo inline (só até este CSS chegar) */
+  position: absolute;
+  inset: 0;
+  fill: var(--color-white);
+  opacity: 1;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: carregando-acender 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1.35s forwards;
+}
+
+@keyframes carregando-acender {
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; }
+}
+
+/* 3) a linha do carregamento real (transform: não mexe no layout) */
+.carregando__barra {
+  position: relative;
+  width: min(17vw, 10rem);
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+  transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.35s ease;
+}
+.carregando__barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.7);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+}
+
+/* saída em 3 tempos (Js/carregando.js encadeia): a linha se recolhe, a logo
+   pousa na navbar e o fundo se dissolve começando um pouco depois. O seletor
+   leva html.carregando-on pra vencer o fundo do estilo inline do <head>. */
+.carregando.is-recolhendo .carregando__barra { transform: scaleX(0); opacity: 0; }
+.carregando.is-saindo .carregando__marca { transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1); }
+html.carregando-on .carregando.is-saindo { background-color: transparent; }
+html.carregando-on .carregando.is-saindo::before { opacity: 0; }
+
+/* a logo da navbar espera escondida até a da tela pousar no lugar dela.
+   0.01 e não 0: com 0 o Chrome só conta a logo como pintada quando ela volta
+   (no pouso), e ela virava o LCP do Lighthouse em ~12 s (medido 14/12/2026) */
+html.carregando-on:not(.carregando-pousou) .navbar__logo-img { opacity: 0.01; }
+
+/* fora: invisível e sem custo (Js/carregando.js explica por que não sai do DOM) */
+html.carregando-on .carregando.is-fora { visibility: hidden; }
+
+@media (max-width: 767px) {
+  .carregando__marca { width: 46vw; }
+  .carregando__barra { width: 23vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carregando__letra { animation: none; stroke: none; }
+  .carregando__marca .carregando__cheio { animation: none; -webkit-mask-image: none; mask-image: none; }
+  html.carregando-on .carregando { transition: opacity 0.4s ease; }
+  html.carregando-on .carregando.is-saindo { opacity: 0; }
+  html.carregando-on:not(.carregando-pousou) .navbar__logo-img { opacity: 1; }
+}

@@ -29,9 +29,11 @@
   } catch (e) { temWebgl = false; }
   if (temWebgl) mapaEl.classList.add('vai-3d');
 
-  const io = new IntersectionObserver((entradas) => {
-    if (entradas.some((e) => e.isIntersecting)) {
-      io.disconnect();
+  let montando = false;
+  function iniciar() {
+    if (montando) return;
+    montando = true;
+    io.disconnect();
       Promise.all([
         import('three'),
         import('three/addons/controls/OrbitControls.js'),
@@ -42,8 +44,14 @@
         .then(([THREE, oc, rgbe, bgu, rb]) => montar(THREE, oc.OrbitControls, rgbe.RGBELoader, bgu, rb.RoundedBoxGeometry))
         .catch(voltarSvg);
       setTimeout(() => voltarSvg(), 20000); // rede muito lenta: mostra o mapa antigo
-    }
+  }
+  const io = new IntersectionObserver((entradas) => {
+    if (entradas.some((e) => e.isIntersecting)) iniciar();
   }, { rootMargin: '800px 0px' });
+  // Tela de carregamento (14/12/2026, João: "até a maquete aparecer eu scrollo
+  // e tudo quebra"): o Js/carregando.js pede a montagem logo depois do "load",
+  // com a tela na frente, e a maquete fica pronta antes da pessoa rolar.
+  window.addEventListener('gaia:montar-maquete', iniciar, { once: true });
   // Leveza (09/12/2026): a seção fica logo abaixo da hero, então o gatilho
   // disparava junto com a abertura e os ~3 MB da maquete disputavam a rede
   // com a foto da hero. Agora só começa depois do "load" e de uma folga.
